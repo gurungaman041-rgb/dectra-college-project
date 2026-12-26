@@ -1,0 +1,65 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Reports — DECTRA{% endblock %}
+{% block topbar_title %}Certified Forensic PDF Dossiers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Certified Forensic Reports</h1>
+        <p class="page-subtitle">Courtroom-ready PDF reports embedded with cryptographic SHA-256 hashes and digital verification QR codes.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Associated File</th>
+                    <th>Report Type</th>
+                    <th>File Size</th>
+                    <th>Generation Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if reports %}
+                    {% for r in reports %}
+                        <tr>
+                            <td><code>{{ r.report_id }}</code></td>
+                            <td><strong>{{ r.detection.file_name if r.detection else 'N/A' }}</strong></td>
+                            <td>
+                                <span class="badge badge-info">{{ r.report_type.replace('_', ' ').title() }}</span>
+                            </td>
+                            <td>{{ ((r.file_size or 0) / 1024)|round(1) }} KB</td>
+                            <td style="color: var(--text-muted); font-size: 0.8rem;">
+                                {{ r.generated_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.4rem;">
+                                    <a href="{{ url_for('reports.download_report', report_id=r.report_id) }}" class="btn btn-primary btn-sm">
+                                        📥 Download PDF
+                                    </a>
+                                    {% if r.detection %}
+                                        <a href="{{ url_for('results.view_results', detection_id=r.detection.detection_id) }}" class="btn btn-secondary btn-sm">
+                                            Results
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No PDF reports generated yet. Reports are compiled automatically upon analysis completion or on-demand from results.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

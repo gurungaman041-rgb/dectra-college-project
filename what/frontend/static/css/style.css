@@ -1,0 +1,771 @@
+:root {
+  /* Microsoft Defender Inspired Deep Ocean & Cyber Slate Palette */
+  --header-bg: linear-gradient(90deg, #092c20 0%, #0d273d 50%, #091b2c 100%);
+  --sidebar-bg: #090e17;
+  --main-bg: #06090f;
+  
+  /* Liquid Glassmorphism & Water Bubble Variables */
+  --bubble-glass: rgba(16, 26, 44, 0.72);
+  --bubble-glass-hover: rgba(22, 36, 62, 0.85);
+  --bubble-border: rgba(255, 255, 255, 0.12);
+  --bubble-border-highlight: rgba(56, 189, 248, 0.4);
+  --bubble-glow: 0 8px 32px 0 rgba(0, 168, 255, 0.12);
+  
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  
+  /* Accent Hues */
+  --accent-cyan: #06b6d4;
+  --accent-blue: #0284c7;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-crimson: #ef4444;
+  --accent-purple: #8b5cf6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  background-color: var(--main-bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ============================================================== */
+/* 01. ANIMATED LIQUID WATER BUBBLES BACKGROUND                   */
+/* ============================================================== */
+.water-bubbles-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.water-bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4) 0%, rgba(56, 189, 248, 0.15) 40%, rgba(14, 165, 233, 0.05) 70%, rgba(255, 255, 255, 0.2) 100%);
+  box-shadow: 
+    inset -10px -10px 20px rgba(14, 165, 233, 0.2),
+    inset 0 0 15px rgba(255, 255, 255, 0.3),
+    0 15px 35px rgba(2, 132, 199, 0.15);
+  backdrop-filter: blur(4px);
+  animation: floatBubble 18s infinite ease-in-out;
+}
+
+.bubble-1 { width: 320px; height: 320px; top: 10%; left: 80%; animation-duration: 22s; animation-delay: 0s; }
+.bubble-2 { width: 220px; height: 220px; top: 60%; left: 15%; animation-duration: 19s; animation-delay: -4s; }
+.bubble-3 { width: 140px; height: 140px; top: 40%; left: 50%; animation-duration: 15s; animation-delay: -7s; }
+.bubble-4 { width: 450px; height: 450px; top: 75%; left: 70%; animation-duration: 26s; animation-delay: -11s; }
+.bubble-5 { width: 110px; height: 110px; top: 15%; left: 30%; animation-duration: 14s; animation-delay: -2s; }
+
+@keyframes floatBubble {
+  0% { transform: translateY(0) translateX(0) scale(1) rotate(0deg); }
+  33% { transform: translateY(-40px) translateX(25px) scale(1.05) rotate(5deg); }
+  66% { transform: translateY(20px) translateX(-30px) scale(0.96) rotate(-5deg); }
+  100% { transform: translateY(0) translateX(0) scale(1) rotate(0deg); }
+}
+
+/* ============================================================== */
+/* 02. TOP NAVIGATION BAR (MICROSOFT DEFENDER SOC STYLE)          */
+/* ============================================================== */
+.soc-header {
+  height: 52px;
+  background: var(--header-bg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+
+.soc-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.waffle-icon {
+  display: grid;
+  grid-template-columns: repeat(3, 4px);
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+}
+.waffle-icon:hover { background: rgba(255, 255, 255, 0.1); }
+.waffle-dot { width: 4px; height: 4px; background: #fff; border-radius: 1px; }
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.brand-water-orb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.soc-search-wrapper {
+  flex: 0 1 540px;
+  position: relative;
+}
+
+.soc-search-input {
+  width: 100%;
+  height: 34px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 0 2.5rem 0 2.4rem;
+  color: #fff;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+
+.soc-search-input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+}
+
+.search-icon-left {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.search-shortcut-badge {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  font-family: monospace;
+}
+
+.soc-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.soc-header-action {
+  font-size: 0.825rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+.soc-header-action:hover { color: #fff; }
+
+.notification-pill {
+  position: relative;
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+}
+.notification-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent-crimson);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+}
+
+.user-profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px 10px 4px 5px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+/* ============================================================== */
+/* 03. ENTERPRISE APP LAYOUT (SIDEBAR + WORKSPACE)               */
+/* ============================================================== */
+.app-container {
+  display: flex;
+  flex: 1;
+  position: relative;
+  z-index: 10;
+}
+
+.soc-sidebar {
+  width: 240px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--bubble-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0;
+  flex-shrink: 0;
+}
+
+.sidebar-section-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  padding: 0.85rem 1.5rem 0.35rem 1.5rem;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.sidebar-nav-item:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sidebar-nav-item.active {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(6, 182, 212, 0.15), transparent);
+  font-weight: 600;
+}
+
+.sidebar-nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 10px var(--accent-cyan);
+}
+
+.sidebar-nav-badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.soc-main-content {
+  flex: 1;
+  padding: 1.75rem 2.25rem;
+  overflow-y: auto;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ============================================================== */
+/* 04. HOME VIEW: MICROSOFT DEFENDER 3x3 DASHBOARD GRID           */
+/* ============================================================== */
+.soc-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.soc-view-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.soc-view-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 0.2rem;
+}
+
+.soc-quick-actions {
+  display: flex;
+  gap: 0.65rem;
+}
+
+/* 3-Column Defender Dashboard Grid */
+.defender-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+/* Liquid Frosted Glass Cards */
+.defender-card {
+  background: var(--bubble-glass);
+  border: 1px solid var(--bubble-border);
+  border-radius: 14px;
+  padding: 1.4rem;
+  backdrop-filter: blur(16px);
+  box-shadow: var(--bubble-glow);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.defender-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+}
+
+.defender-card:hover {
+  border-color: var(--bubble-border-highlight);
+  box-shadow: 0 12px 35px rgba(2, 132, 199, 0.22);
+}
+
+.card-header-soc {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.card-title-soc {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.card-score-big {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin: 0.2rem 0;
+}
+
+.card-score-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+/* Liquid Progress Bar Component */
+.liquid-progress-container {
+  margin-bottom: 0.75rem;
+}
+
+.liquid-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.liquid-progress-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.liquid-progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+  position: relative;
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fill-emerald { background: linear-gradient(90deg, #10b981, #06b6d4); }
+.fill-amber { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.fill-crimson { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+/* Card Action Footer */
+.card-soc-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+/* Mini Table inside Risk Cards */
+.mini-soc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+
+.mini-soc-table th, .mini-soc-table td {
+  padding: 0.5rem 0.4rem;
+  font-size: 0.78rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mini-soc-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* ============================================================== */
+/* 05. BUTTONS, BADGES & INTERACTIVE WATER EFFECTS                */
+/* ============================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #0369a1, #0891b2);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.5);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--bubble-border);
+  color: var(--text-primary);
+}
+
+.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  border-radius: 6px;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.725rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge-high {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-medium {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.badge-low {
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+/* Tab Views Switcher */
+.tab-view {
+  display: none;
+}
+.tab-view.active {
+  display: block;
+}
+
+/* Drag & Drop Upload Zone */
+.upload-dropzone {
+  border: 2px dashed rgba(56, 189, 248, 0.3);
+  border-radius: 12px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: rgba(2, 132, 199, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.upload-dropzone:hover, .upload-dropzone.dragover {
+  border-color: var(--accent-cyan);
+  background: rgba(6, 182, 212, 0.1);
+  box-shadow: 0 0 25px rgba(6, 182, 212, 0.2);
+}
+
+.dropzone-icon {
+  font-size: 2.8rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Side by Side Diff Box */
+.diff-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--bubble-border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.diff-col {
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.diff-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.diff-text {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.match-exact {
+  background: rgba(234, 179, 8, 0.35);
+  color: #fef08a;
+  padding: 2px 4px;
+  border-radius: 3px;
+  border-bottom: 2px solid #eab308;
+  font-weight: 600;
+}
+
+.diff-mod {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+.diff-del {
+  color: #f87171;
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.diff-ins {
+  color: #4ade80;
+  font-weight: 500;
+}
+
+/* Evidence Card */
+.evidence-item-card {
+  background: var(--bubble-glass);
+  border: 1px solid var(--bubble-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-top: 1rem;
+  backdrop-filter: blur(12px);
+}
+
+.source-attribution-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.825rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.5rem;
+}
+
+/* Verification Seal */
+.verification-seal {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.06));
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.data-table th, .data-table td {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--bubble-border);
+  font-size: 0.85rem;
+}
+
+.data-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.data-table tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.825rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--bubble-border);
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+}
+
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: #0f172a;
+  border: 1px solid var(--bubble-border-highlight);
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+  display: none;
+  z-index: 200;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 1100px) {
+  .defender-dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+  .soc-search-wrapper { flex: 0 1 320px; }
+}
+
+@media (max-width: 768px) {
+  .app-container { flex-direction: column; }
+  .soc-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--bubble-border); }
+  .defender-dashboard-grid { grid-template-columns: 1fr; }
+  .diff-container { grid-template-columns: 1fr; }
+}

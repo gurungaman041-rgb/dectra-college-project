@@ -1,0 +1,159 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Results — {{ detection.file_name }} — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Forensic Detection Results Dossier{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Forensic Audit Results: <code>{{ detection.file_name }}</code></h1>
+        <p class="page-subtitle">Detection ID: <code>{{ detection.detection_id }}</code> | Timestamp: {{ detection.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        {% if report %}
+            <a href="{{ url_for('reports.download_report', report_id=report.report_id) }}" class="btn btn-primary btn-sm">
+                📥 Download PDF Report
+            </a>
+        {% else %}
+            <form method="POST" action="{{ url_for('reports.generate_report', detection_id=detection.detection_id) }}" style="display: inline-block;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-primary btn-sm">📑 Generate PDF Report</button>
+            </form>
+        {% endif %}
+
+        {% if evidence %}
+            <a href="{{ url_for('evidence.view_evidence', evidence_id=evidence.evidence_id) }}" class="btn btn-secondary btn-sm">
+                🔒 Evidence Sealed ({{ evidence.evidence_id }})
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('dashboard.home') }}" class="btn btn-secondary btn-sm">Dashboard</a>
+    </div>
+</div>
+
+<!-- Risk Determination Banner -->
+<div class="card" style="border-left: 4px solid var(--{% if badge_class == 'danger' %}status-danger{% elif badge_class == 'warning' %}status-warning{% else %}status-success{% endif %});">
+    <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700;">Result Classification</div>
+            <div style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin: 0.2rem 0;">
+                {{ result_category }}
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                Identified {{ detection.match_count }} potential reference correspondence(s) across indexed copyright database.
+            </div>
+        </div>
+
+        <div style="text-align: right; min-width: 140px;">
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Peak Similarity Score</div>
+            <div style="font-size: 2.5rem; font-weight: 800; color: var(--{% if badge_class == 'danger' %}status-danger{% elif badge_class == 'warning' %}status-warning{% else %}status-success{% endif %});">
+                {{ detection.similarity_score }}%
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Legal Disclaimer Notice -->
+<div style="background-color: rgba(15, 28, 48, 0.6); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.75rem; font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">
+    ⚠️ <strong>LEGAL NOTICE:</strong> Similarity percentage is a mathematical and perceptual alignment measurement. It does not independently establish judicial copyright infringement. Independent human review and legal counsel evaluation is required.
+</div>
+
+<!-- Matches & Side-by-Side Comparison -->
+{% if matches %}
+    <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Correlated Reference Correspondences ({{ matches|length }})</h2>
+
+    {% for item in matches %}
+        {% set m = item.record %}
+        {% set ref = m.reference %}
+        {% set details = item.details %}
+
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header" style="background-color: var(--bg-card);">
+                <div>
+                    <h3 class="card-title" style="display: flex; align-items: center; gap: 0.6rem;">
+                        <span>Match #{{ loop.index }}: {{ ref.file_name if ref else 'Unreferenced Asset' }}</span>
+                        <span class="badge {% if m.similarity_score >= 70 %}badge-danger{% elif m.similarity_score >= 35 %}badge-warning{% else %}badge-info{% endif %}">
+                            {{ m.similarity_score }}% Similarity
+                        </span>
+                        <span class="badge badge-info">{{ m.match_type.replace('_', ' ').title() }}</span>
+                    </h3>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+                        Rights Holder: <strong style="color: var(--text-secondary);">{{ ref.creator_info if ref else 'Unknown' }}</strong> |
+                        License: <strong style="color: var(--text-secondary);">{{ ref.license_info if ref else 'Unspecified' }}</strong> |
+                        Source: <a href="{{ ref.source_url if ref else '#' }}" target="_blank" style="color: var(--accent-teal);">{{ ref.source_url if ref else 'N/A' }}</a>
+                    </div>
+                </div>
+
+                <div>
+                    <a href="{{ url_for('review.index') }}" class="btn btn-secondary btn-sm">
+                        ⚖️ Human Review Action
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- Side by Side Diff -->
+                <div class="diff-container">
+                    <!-- Left: Submitted Asset Content -->
+                    <div class="diff-pane">
+                        <div class="diff-pane-title">Submitted Asset (Target Excerpt)</div>
+                        <div class="diff-content">
+                            {% if m.original_content %}
+                                <div class="highlight-match">{{ m.original_content }}</div>
+                            {% else %}
+                                <em>Target file content registered in evidence archive.</em>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Right: Matched Reference Corpus -->
+                    <div class="diff-pane">
+                        <div class="diff-pane-title">Verified Reference Asset Excerpt</div>
+                        <div class="diff-content">
+                            {% if m.matched_content %}
+                                <div class="highlight-match">{{ m.matched_content }}</div>
+                            {% else %}
+                                <em>Reference asset text indexed in database.</em>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Metrics Breakdown -->
+                {% if details %}
+                    <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; gap: 2rem; font-size: 0.8rem; color: var(--text-muted);">
+                        {% if details.global_tfidf_similarity is defined %}
+                            <div>TF-IDF Cosine: <strong style="color: var(--text-primary);">{{ details.global_tfidf_similarity }}%</strong></div>
+                        {% endif %}
+                        {% if details.global_jaccard_similarity is defined %}
+                            <div>Jaccard Containment: <strong style="color: var(--text-primary);">{{ details.global_jaccard_similarity }}%</strong></div>
+                        {% endif %}
+                        {% if details.phash_distance is defined %}
+                            <div>pHash Bitwise Distance: <strong style="color: var(--text-primary);">{{ details.phash_distance }} / 64</strong></div>
+                        {% endif %}
+                        {% if details.color_score is defined %}
+                            <div>HSV Color Correlation: <strong style="color: var(--text-primary);">{{ details.color_score }}%</strong></div>
+                        {% endif %}
+                        {% if details.orb_matches is defined %}
+                            <div>ORB Feature Keypoints: <strong style="color: var(--text-primary);">{{ details.orb_matches }}</strong></div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="card-body" style="text-align: center; padding: 3rem;">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">✅</div>
+            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--status-success); margin-bottom: 0.5rem;">
+                No Significant Copyright Similarities Detected
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 600px; margin: 0 auto;">
+                The submitted asset did not trigger similarity thresholds against any active records in the authorized reference catalog. Content provenance has been sealed in the Evidence Vault.
+            </p>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

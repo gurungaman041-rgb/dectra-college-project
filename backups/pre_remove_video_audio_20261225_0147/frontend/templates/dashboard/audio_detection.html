@@ -1,0 +1,87 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Audio & Music Analysis — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Audio & Music Forensics Workspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Audio & Music Copyright Forensics Workspace</h1>
+        <p class="page-subtitle">Extract acoustic landmark fingerprints, analyze spectral waveforms, and detect duplicate audio recordings.</p>
+    </div>
+    <a href="{{ url_for('detection.new_detection') }}" class="btn btn-secondary btn-sm">← Change Modality</a>
+</div>
+
+<form method="POST" action="{{ url_for('detection.audio_detection') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+        <!-- Left: Upload & Interactive Preview -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Audio Track Ingest</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Select Audio File (WAV, MP3, OGG, FLAC, M4A)</label>
+                        <input type="file" id="audio_upload_input" name="audio_file" class="form-control" accept=".wav,.mp3,.ogg,.flac,.m4a" required>
+                    </div>
+
+                    <!-- Audio Preview Container -->
+                    <div id="audio_preview_box" style="margin-top: 1.5rem; min-height: 200px; background-color: var(--bg-input); border: 2px dashed var(--border-color); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 1.5rem; text-align: center;">
+                        <span style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 0.5rem;">🎵</span>
+                        <p style="color: var(--text-muted); font-size: 0.88rem;">Select an audio track to generate playback controls and waveform visualization.</p>
+                        <audio id="audio_player_element" controls style="display: none; width: 100%; max-width: 480px; margin-top: 1rem;"></audio>
+                    </div>
+
+                    <div id="audio_info_display" style="margin-top: 0.75rem; font-size: 0.82rem; color: var(--electric-blue);"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Action & Technical Overview -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Launch Audio Audit</h3>
+                </div>
+                <div class="card-body">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem; font-size: 0.95rem;">
+                        ⚡ Start Acoustic Fingerprint Audit →
+                    </button>
+                    <small style="display: block; text-align: center; color: var(--text-muted); margin-top: 0.6rem; font-size: 0.75rem;">
+                        Executes FFT peak landmark extraction and cross-correlation against authorized audio masters.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Algorithm Details Card -->
+            <div class="card" style="background: rgba(17, 29, 49, 0.6);">
+                <div class="card-body" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                    <strong style="color: var(--electric-blue); display: block; margin-bottom: 0.4rem;">💡 Audio Intelligence Engine</strong>
+                    • FFT spectral peak landmark fingerprinting<br>
+                    • Sublinear acoustic Jaccard index similarity<br>
+                    • Normalized amplitude envelope cross-correlation<br>
+                    • Master duplicate vs sampling distinction<br>
+                    • SHA-256 binary audio custody sealing
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+document.getElementById('audio_upload_input').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (file) {
+        var audioElem = document.getElementById('audio_player_element');
+        var infoDisplay = document.getElementById('audio_info_display');
+
+        audioElem.src = URL.createObjectURL(file);
+        audioElem.style.display = 'block';
+        infoDisplay.innerHTML = `<strong>Selected:</strong> ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Manual Review — DECTRA{% endblock %}
+{% block topbar_title %}Human-in-the-Loop Audit & False Positive Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Manual Review & False Positive Resolution</h1>
+        <p class="page-subtitle">Examine algorithmic similarities, evaluate contextual fair use, and record legally admissible determinations.</p>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+        <h3 class="card-title">Potential Matches Awaiting Determination ({{ matches|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Match ID</th>
+                    <th>Target File</th>
+                    <th>Reference Asset</th>
+                    <th>Similarity</th>
+                    <th>Review Status</th>
+                    <th>Audit Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if matches %}
+                    {% for m in matches %}
+                        <tr>
+                            <td><code>#{{ m.id }}</code></td>
+                            <td><strong>{{ m.detection.file_name if m.detection else 'N/A' }}</strong></td>
+                            <td>{{ m.reference.file_name if m.reference else 'N/A' }}</td>
+                            <td>
+                                {% if m.similarity_score >= 70 %}
+                                    <span style="color: var(--status-danger); font-weight: 700;">{{ m.similarity_score }}%</span>
+                                {% elif m.similarity_score >= 35 %}
+                                    <span style="color: var(--status-warning); font-weight: 700;">{{ m.similarity_score }}%</span>
+                                {% else %}
+                                    <span style="color: var(--status-success);">{{ m.similarity_score }}%</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if m.review_status == 'confirmed' %}
+                                    <span class="badge badge-danger">Confirmed Match</span>
+                                {% elif m.review_status == 'inconclusive' %}
+                                    <span class="badge badge-info">Inconclusive</span>
+                                {% elif m.review_status == 'dismissed' %}
+                                    <span class="badge badge-success">Dismissed (False Positive)</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Pending Review</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openReviewModal({{ m.id }}, '{{ m.detection.file_name }}', '{{ m.similarity_score }}%')">
+                                    Review Decision ⚖️
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No matches currently flagged for manual determination.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Simple Determination Modal Backdrop -->
+<div id="reviewModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem;">
+    <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); max-width: 500px; width: 100%; padding: 2rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">Record Review Determination</h3>
+        <p id="modalSubtext" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;"></p>
+
+        <form id="reviewForm" method="POST" action="">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label">Review Determination Decision</label>
+                <select name="decision" class="form-control" required>
+                    <option value="confirmed">Confirm Similarity Correspondence</option>
+                    <option value="inconclusive">Mark Inconclusive / Further Discovery Required</option>
+                    <option value="dismissed">Dismiss as Permissible Fair Use / False Positive</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Auditor Analysis Notes & Justification</label>
+                <textarea name="notes" class="form-control" placeholder="Provide factual context: fair use exception, license authorization, or verbatim copying observation..." required style="min-height: 100px;"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeReviewModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Legal Determination</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openReviewModal(matchId, fileName, score) {
+        const modal = document.getElementById('reviewModal');
+        const form = document.getElementById('reviewForm');
+        const subtext = document.getElementById('modalSubtext');
+
+        form.action = `/review/${matchId}/decision`;
+        subtext.innerHTML = `Asset: <strong>${fileName}</strong> | Automated Score: <strong style="color: var(--accent-teal);">${score}</strong>`;
+        modal.style.display = 'flex';
+    }
+
+    function closeReviewModal() {
+        document.getElementById('reviewModal').style.display = 'none';
+    }
+</script>
+{% endblock %}

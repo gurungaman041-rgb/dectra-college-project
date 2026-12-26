@@ -1,0 +1,75 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}My Profile — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Forensic Investigator Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">User Profile & Identity</h1>
+        <p class="page-subtitle">Personal account metadata, forensic custody footprint, and cryptographic privileges.</p>
+    </div>
+    <a href="{{ url_for('profile.settings') }}" class="btn btn-secondary btn-sm">Security & Settings ⚙️</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+    <!-- Profile Card -->
+    <div class="card">
+        <div class="card-body" style="text-align: center; padding: 2rem;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-teal), var(--accent-blue)); color: #0a1628; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; margin: 0 auto 1rem;">
+                {{ current_user.full_name[:1].upper() }}
+            </div>
+            <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.2rem;">
+                {{ current_user.full_name }}
+            </h2>
+            <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">
+                {{ current_user.email }}
+            </div>
+            <span class="badge {% if current_user.is_admin %}badge-danger{% else %}badge-info{% endif %}">
+                {{ current_user.role.upper() }} PRIVILEGES
+            </span>
+
+            <div style="margin-top: 1.75rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem; font-size: 0.82rem; text-align: left; display: flex; flex-direction: column; gap: 0.6rem;">
+                <div><span style="color: var(--text-muted);">Joined:</span> <strong>{{ current_user.created_at.strftime('%B %d, %Y') }}</strong></div>
+                <div><span style="color: var(--text-muted);">Total Ingested Scans:</span> <strong>{{ scans_count }} assets</strong></div>
+                <div><span style="color: var(--text-muted);">Vault Evidence Dossiers:</span> <strong>{{ evidence_count }} sealed packages</strong></div>
+                <div><span style="color: var(--text-muted);">Status:</span> <strong style="color: var(--status-success);">Active Verified</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Modify Profile Details</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('profile.update_profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="full_name" class="form-control" value="{{ current_user.full_name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Registered Corporate / Personal Email</label>
+                    <input type="email" class="form-control" value="{{ current_user.email }}" disabled style="opacity: 0.7;">
+                    <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 0.3rem;">
+                        Email is bound to cryptographic evidence signatures and cannot be modified without re-indexing.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Role Classification</label>
+                    <input type="text" class="form-control" value="{{ current_user.role.upper() }}" disabled style="opacity: 0.7;">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">
+                    Update Profile Metadata
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

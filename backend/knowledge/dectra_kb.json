@@ -1,0 +1,135 @@
+[
+  {
+    "id": "kb_dashboard",
+    "title": "Dashboard Overview",
+    "endpoints": ["dashboard.home"],
+    "tags": ["dashboard", "home", "stats", "overview", "getting started", "first scan", "navigation"],
+    "content": "Location: Sidebar -> 1. Dashboard (/dashboard/). Shows live statistics from SQLite: Total Audits, Text Scans, Image Scans, Potential Matches, Pending Analyses, and Completed scans. Includes a 7-day Detection Audit Volume chart, Forensic Engine Status panel, Recent Detection Activity table, Recent Certified Forensic Reports table, and quick-action buttons (New Audit, Text, Image, Code, Queue). Beginners can click 'New Detection Hub' in the sidebar or 'New Audit' on the dashboard to start their first scan."
+  },
+  {
+    "id": "kb_new_hub",
+    "title": "New Detection Hub",
+    "endpoints": ["detection.new_detection"],
+    "tags": ["new detection", "hub", "start", "choose modality", "first scan"],
+    "content": "Location: Sidebar -> 2. New Detection Hub (/detection/new). Lets users pick one of 5 content-similarity detection workspaces: 1) Text Documents, 2) Visual Media (Images), 3) Source Code, 4) Website Plagiarism, and 5) Link & Domain Forensics. For security/virus scanning, use Sidebar -> Threat Defense -> Virus & Malware (/malware/). Note: Video Analysis and Audio & Music Detection have been removed and are NOT currently available in this application."
+  },
+  {
+    "id": "kb_text_detection",
+    "title": "Text Detection",
+    "endpoints": ["detection.text_detection"],
+    "tags": ["text", "document", "pdf", "docx", "txt", "plagiarism", "shingling", "tfidf", "cosine", "jaccard"],
+    "content": "Location: Sidebar -> 3. Text Detection (/detection/text). Purpose: Detects verbatim or paraphrased similarity against indexed reference documents. Supported formats: TXT, PDF, DOCX, or directly pasted text. How to use: 1) Open Text Detection. 2) Paste text or upload a TXT/PDF/DOCX file. 3) Submit to create a Detection and AnalysisJob. 4) Launch the 7-stage analysis pipeline on the Analysis Workspace page. 5) Open Results to view similarity score (%), originality score (%), matched excerpts, TF-IDF cosine similarity, and Jaccard containment. Scores >= 70% indicate high similarity (Confirmed Match label), 35-69% Possible Similarity, and < 35% No Significant Match."
+  },
+  {
+    "id": "kb_image_detection",
+    "title": "Image Detection",
+    "endpoints": ["detection.image_detection"],
+    "tags": ["image", "photo", "logo", "phash", "dhash", "orb", "ocr", "hsv", "visual", "perceptual hash"],
+    "content": "Location: Sidebar -> 4. Image Detection (/detection/image). Purpose: Compares uploaded images against indexed visual references. Supported formats: PNG, JPG, JPEG, BMP, TIFF, WEBP. How it works: Computes 64-bit perceptual hash (pHash), difference hash (dHash), HSV color histogram correlation, ORB keypoint matching (via OpenCV), and optional Tesseract OCR text extraction. A lower pHash Hamming distance (out of 64 bits) means images are visually closer. Results appear in /results/<detection_id> after running the 7-stage pipeline."
+  },
+  {
+    "id": "kb_code_detection",
+    "title": "Source Code Detection",
+    "endpoints": ["detection.code_detection", "detection.compare_two_codes"],
+    "tags": ["code", "source code", "python", "java", "javascript", "ast", "compare", "diff", "repository", "github"],
+    "content": "Location: Sidebar -> 5. Source Code (/detection/code). Purpose: Detects copied or refactored source code across languages including Python, JavaScript, TypeScript, Java, C, C++, Go, Rust, HTML, CSS, SQL, JSON, and more. Features: 1) Standard scan against the local authorized corpus, your previous code submissions, and optional HTTPS public repository search. 2) Direct two-box comparison tool (/detection/code/compare) comparing Original Source Code against Copyright/Reference Code side by side. Uses comment stripping, normalized token similarity, k-shingle containment, Python AST structural matching, function-level matching, and line-by-line diffs."
+  },
+  {
+    "id": "kb_website_detection",
+    "title": "Website Content Detection",
+    "endpoints": ["detection.website_detection"],
+    "tags": ["website", "url", "web", "scraping", "ssrf", "mirror", "dom"],
+    "content": "Location: Sidebar -> 6. Website Content (/detection/website). Purpose: Inspects public website URLs for potential copied or mirrored text content. Safety: Enforces strict SSRF filtering that blocks localhost, private RFC1918 IP ranges, and cloud metadata addresses. How to use: Enter a valid public HTTP/HTTPS URL, submit to capture a text snapshot, and launch the 7-stage analysis pipeline to compare against indexed references."
+  },
+  {
+    "id": "kb_link_analysis",
+    "title": "Link Analysis",
+    "endpoints": ["detection.link_detection"],
+    "tags": ["link", "domain", "redirect", "url", "relationship", "graph"],
+    "content": "Location: Sidebar -> 7. Link Analysis (/detection/link). Purpose: Inspects URL redirect paths, domain hierarchies, and link relationships, persisting extracted metadata as a Detection record for pipeline analysis and inclusion in forensic dossiers."
+  },
+  {
+    "id": "kb_analysis_queue",
+    "title": "Analysis Queue & 7-Stage Pipeline",
+    "endpoints": ["analysis.queue", "analysis.view_analysis"],
+    "tags": ["queue", "pipeline", "stage", "progress", "pending", "processing", "cancel", "threshold"],
+    "content": "Location: Sidebar -> 8. Analysis Queue (/analysis/queue) and /analysis/<analysis_id>. Every content-similarity scan runs a 7-stage pipeline: 1) File validation & SHA-256 hash, 2) Content extraction, 3) Fingerprinting, 4) Reference comparison, 5) Match ranking, 6) Summary & DB persistence, 7) Evidence sealing & PDF report compilation. Users can set the similarity threshold percentage before launching or cancel a pending/processing job."
+  },
+  {
+    "id": "kb_malware",
+    "title": "Virus & Malware Detection",
+    "endpoints": ["malware.dashboard", "malware.scan_file", "malware.history", "malware.view_result", "malware.hash_db"],
+    "tags": ["virus", "malware", "ransomware", "trojan", "spyware", "keylogger", "yara", "sha256", "clean", "suspicious", "malicious", "unknown", "risk score", "quarantine", "scan file", "exe", "dll", "apk", "rar", "zip", "bat", "ps1"],
+    "content": "Location: Sidebar -> Threat Defense -> Virus & Malware (/malware/). Pages: Dashboard (/malware/), File Scanner (/malware/scan), Scan History (/malware/history), Local Trusted SHA-256 Hash DB (/malware/hash-db), and Scan Details (/malware/results/<scan_id>). Supported formats (max 25 MB): EXE, DLL, PDF, DOCX, XLSX, ZIP, RAR, JS, PY, HTML, BAT, PS1, APK. Engines (strictly static — uploaded files are NEVER executed): 1) SHA-256 Hash Analysis against local malware_hash_db (includes harmless EICAR & DECTRA test hashes), 2) YARA / Signature Engine covering 15 malware categories, 3) Static Analysis (PE headers/sections/entropy/WinAPIs, PDF JS/Launch/OpenAction, Office macros/DDE/external links, safe ZIP limits & Zip Slip blocking, RAR4/RAR5 encryption detection, APK permission combos, script obfuscation), 4) Heuristic Risk Scoring (0-100), and 5) Optional hash-only VirusTotal lookup (requires VIRUSTOTAL_API_KEY and explicit opt-in; never uploads files). Verdicts: CLEAN (no indicators, risk < 25), SUSPICIOUS (heuristic/pattern indicators, risk 25-74), MALICIOUS (confirmed hash/signature match or risk >= 75), UNKNOWN (encrypted/password-protected archive or corrupted file). Downloadable PDF reports are available on every scan result page (/malware/results/<scan_id>/report). Limitations: Static/heuristic inspection cannot detect every virus or zero-day threat and may produce false positives on legitimate admin tools."
+  },
+  {
+    "id": "kb_history",
+    "title": "Detection History",
+    "endpoints": ["history.list_history"],
+    "tags": ["history", "previous", "past scans", "search", "filter", "export", "csv"],
+    "content": "Location: Sidebar -> Detection History (/history/). Displays previous content-similarity detection scans for the signed-in user (admins see all users). Supports keyword/ID/SHA-256 search, modality filter, status filter, sort order (newest, oldest, highest/lowest score), pagination, and CSV export (/history/export). For Virus & Malware scan history, open /malware/history."
+  },
+  {
+    "id": "kb_evidence_vault",
+    "title": "Evidence Vault",
+    "endpoints": ["evidence.vault", "evidence.view_evidence"],
+    "tags": ["evidence", "vault", "sha256", "integrity", "custody", "ed25519", "verify", "tamper", "download"],
+    "content": "Location: Sidebar -> Evidence Vault (/evidence/). Preserves original uploaded files from completed detection scans with SHA-256 cryptographic hashes, metadata manifests, and access logs (viewed, downloaded, verified, deleted). Users can click an evidence record to inspect details, re-run SHA-256 integrity verification (/evidence/<evidence_id>/verify), download the original file, export inventory CSV (/evidence/export), or run a batch integrity audit (/evidence/audit-all)."
+  },
+  {
+    "id": "kb_reports",
+    "title": "Reports & PDF Downloads",
+    "endpoints": ["reports.index", "results.view_results"],
+    "tags": ["report", "pdf", "download", "generate", "dossier", "qr code"],
+    "content": "Location: Sidebar -> Reports (/reports/). Lists generated PDF forensic reports for content-similarity detections. To download an existing report, click Download PDF. To generate one on demand, open a scan's Results page (/results/<detection_id>) and click 'Generate PDF Report'. For Virus & Malware PDF reports, open /malware/results/<scan_id> and click 'Download PDF Report'."
+  },
+  {
+    "id": "kb_manual_review",
+    "title": "Manual Review",
+    "endpoints": ["review.index"],
+    "tags": ["manual review", "human review", "false positive", "confirm", "dismiss", "inconclusive", "decision"],
+    "content": "Location: Sidebar -> Manual Review (/review/). Lets authorized reviewers evaluate flagged similarity matches and record one of three decisions: 'confirmed' (accepted match), 'dismissed' (false positive / non-infringing), or 'inconclusive' (needs further discovery), with reviewer notes and timestamp."
+  },
+  {
+    "id": "kb_references",
+    "title": "Reference Sources",
+    "endpoints": ["references.index"],
+    "tags": ["reference", "corpus", "index", "add reference", "source", "license", "creator"],
+    "content": "Location: Sidebar -> Reference Sources (/references/). Manages the authorized baseline corpus that submitted text, images, source code, websites, and links are compared against. Users can upload reference files or paste text with creator, license, and source URL metadata. Only administrators can delete reference items from the corpus."
+  },
+  {
+    "id": "kb_admin",
+    "title": "Admin Console & Backup",
+    "endpoints": ["admin.dashboard"],
+    "tags": ["admin", "users", "activate", "deactivate", "backup", "restore", "audit log", "ai config", "provider", "openai", "gemini"],
+    "content": "Location: Sidebar -> Admin Console (/admin/). Restricted to administrator accounts. Provides: 1) User directory with activate/deactivate controls (admins cannot deactivate themselves), 2) Hot SQLite database backup creation and restore, 3) System-wide Security & Event Audit Logs, and 4) DECTRA AI provider/model configuration (select Google Gemini or OpenAI, set model name, temperature, max tokens, conversation persistence, and retention days). API keys are configured exclusively via .env or server environment variables (GEMINI_API_KEY, GOOGLE_API_KEY, or OPENAI_API_KEY), never in the UI or database."
+  },
+  {
+    "id": "kb_results",
+    "title": "Detection Results & Diff View",
+    "endpoints": ["results.view_results"],
+    "tags": ["results", "similarity score", "originality", "excerpt", "diff", "verdict", "copyright"],
+    "content": "Location: /results/<detection_id> (accessible from Detection History or after the 7-stage analysis pipeline finishes). Displays the overall similarity score (%), originality score (%), matched count, matched excerpts/side-by-side comparison, SHA-256 file hash, and action buttons to generate/download a PDF forensic report or preserve the scan in the Evidence Vault. Note: Automated similarity scores are investigative indicators, not judicial rulings."
+  },
+  {
+    "id": "kb_notifications_profile",
+    "title": "Notifications, Profile & Security Settings",
+    "endpoints": ["notifications.index", "profile.view_profile", "profile.settings"],
+    "tags": ["notifications", "alerts", "unread", "profile", "account", "password", "security", "settings", "login", "register", "auth"],
+    "content": "Locations: Notifications (/notifications/) shows alerts about completed scans, matches, and system events with unread badges in the sidebar and topbar. My Profile (/profile/) shows user account details. Security & Settings (/profile/settings) manages password and security preferences. Authentication uses Flask-Login sessions with login (/auth/login), registration (/auth/register), and logout (/auth/logout), protected by CSRF tokens and rate limiting."
+  },
+  {
+    "id": "kb_unavailable_features",
+    "title": "Removed / Unavailable Features",
+    "endpoints": [],
+    "tags": ["video", "audio", "music", "mp4", "mp3", "unavailable", "removed", "missing"],
+    "content": "Video Analysis and Audio & Music Detection modules have been removed from this application and are NOT currently available. Do not claim they exist. Other unavailable capabilities: executing uploaded malware in a live sandbox (scanning is static only), and automatic external cloud file uploads (external reputation lookup is optional, hash-only, and requires VIRUSTOTAL_API_KEY plus explicit user consent)."
+  },
+  {
+    "id": "kb_glossary_troubleshooting",
+    "title": "Beginner Glossary & Troubleshooting",
+    "endpoints": ["dashboard.help_docs", "profile.view_profile", "profile.settings"],
+    "tags": ["sha256", "hash", "entropy", "yara", "false positive", "similarity", "error", "upload failed", "troubleshoot", "help", "beginner"],
+    "content": "Simple Glossary: SHA-256 is a unique 64-character digital fingerprint of a file—if even one byte changes, the hash changes. Entropy (0-8) measures randomness; values above 7.2 often mean compression, packing, or encryption. YARA is a rule format that looks for known suspicious text or byte patterns. Similarity Score (%) measures textual/visual/code overlap—it is NOT a legal verdict of infringement. False Positive means a safe file or code snippet triggered an indicator rule. Troubleshooting: If an upload fails, check the file extension and size limit (50 MB general, 25 MB malware scanner), verify the file is not empty (0 bytes) or corrupted, and confirm you are signed in. If a website scan fails, make sure the URL is public (localhost/private IPs are blocked for SSRF protection). If DECTRA AI shows a setup error, set GEMINI_API_KEY or GOOGLE_API_KEY (or OPENAI_API_KEY if using OpenAI) in .env or the server environment and restart Flask."
+  }
+]

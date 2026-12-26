@@ -1,0 +1,420 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Source Code Analysis — DECTRA{% endblock %}
+{% block topbar_title %}Source Code Copyright & Plagiarism Analysis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Source Code Copyright & Logic Plagiarism Workspace</h1>
+        <p class="page-subtitle">Analyze software repositories, modules, and algorithms using AST syntax trees, token normalization, and duplicate function diffs.</p>
+    </div>
+    <a href="{{ url_for('detection.new_detection') }}" class="btn btn-secondary btn-sm">← Change Modality</a>
+</div>
+
+<form id="codeDetectionForm" method="POST" action="{{ url_for('detection.code_detection') }}" enctype="multipart/form-data">
+    <input type="hidden" id="code_csrf_token" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem;">
+        <!-- Box 1: Original Source Code (code being investigated) -->
+        <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+                <h3 class="card-title">1. Original Source Code</h3>
+                <span id="orig_file_badge" class="badge badge-info" style="display: none;"></span>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="original_code_file">Upload Source File (PY, JS, TS, JAVA, C, CPP, GO, HTML, CSS, JSON, TXT)</label>
+                    <input type="file" id="original_code_file" name="code_file" class="form-control" accept=".py,.js,.jsx,.mjs,.cjs,.ts,.tsx,.java,.kt,.kts,.c,.cpp,.cc,.cxx,.h,.hpp,.cs,.go,.rs,.php,.rb,.swift,.dart,.r,.scala,.pl,.lua,.vue,.svelte,.html,.htm,.css,.sql,.sh,.ps1,.bat,.json,.xml,.yaml,.yml,.md,.txt,.ipynb">
+                </div>
+
+                <div style="text-align: center; margin: 0.9rem 0; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">
+                    — OR PASTE CODE DIRECTLY —
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="original_code_text">Original Source Code Buffer</label>
+                    <textarea id="original_code_text" name="pasted_code" class="form-control" style="font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 0.85rem; min-height: 260px;" placeholder="// Paste the original / investigated source code here...
+def calculate_hash(data):
+    # Algorithm implementation
+    return hashlib.sha256(data).hexdigest()"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Box 2: Copyright / Reference Code (suspected copied / reference code) -->
+        <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+                <h3 class="card-title">2. Copyright / Reference Code</h3>
+                <span id="ref_file_badge" class="badge badge-warning" style="display: none;"></span>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="reference_code_file">Upload Reference File (PY, JS, TS, JAVA, C, CPP, GO, HTML, CSS, JSON, TXT)</label>
+                    <input type="file" id="reference_code_file" name="reference_file" class="form-control" accept=".py,.js,.jsx,.mjs,.cjs,.ts,.tsx,.java,.kt,.kts,.c,.cpp,.cc,.cxx,.h,.hpp,.cs,.go,.rs,.php,.rb,.swift,.dart,.r,.scala,.pl,.lua,.vue,.svelte,.html,.htm,.css,.sql,.sh,.ps1,.bat,.json,.xml,.yaml,.yml,.md,.txt,.ipynb">
+                </div>
+
+                <div style="text-align: center; margin: 0.9rem 0; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">
+                    — OR PASTE CODE DIRECTLY —
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="reference_code_text">Copyright / Reference Code Buffer</label>
+                    <textarea id="reference_code_text" name="reference_code" class="form-control" style="font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 0.85rem; min-height: 260px;" placeholder="// Paste the reference / suspected copied code here...
+def compute_digest(payload):
+    # Reference implementation
+    return hashlib.sha256(payload).hexdigest()"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+        <!-- Left: Online Repo Options (for full 7-stage repository audit) -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Repository &amp; Online Verification Scope</h3>
+                </div>
+                <div class="card-body">
+                    <input type="hidden" name="online_search_submitted" value="1">
+                    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--text-primary); margin-bottom: 0.75rem;">
+                        <input type="checkbox" name="enable_online_search" value="1" checked style="width: 16px; height: 16px;">
+                        <span>Search Public Online Code Repositories via HTTPS (Stack Overflow &amp; GitHub API when configured)</span>
+                    </label>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" style="font-size: 0.82rem;">Optional: Compare Against Specific HTTPS Source URL (GitHub, Gist, Stack Overflow, Raw File)</label>
+                        <input type="url" name="target_source_url" class="form-control" placeholder="https://github.com/owner/repo/blob/main/algorithm.py">
+                        <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 0.35rem;">
+                            Use <strong>ANALYZE</strong> to directly compare Box 1 vs Box 2 instantly, or <strong>Start Structural Code Audit</strong> to run the full 7-stage pipeline against the indexed corpus, prior submissions, and public HTTPS APIs.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Actions & Engine Telemetry -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Run Code Forensics</h3>
+                </div>
+                <div class="card-body" style="display: flex; flex-direction: column; gap: 0.7rem;">
+                    <button type="button" id="btn_analyze_compare" class="btn btn-primary" style="width: 100%; padding: 0.8rem; font-size: 0.95rem; font-weight: 700;">
+                        ANALYZE (Compare Both Code Boxes)
+                    </button>
+                    <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 0.65rem; font-size: 0.85rem;">
+                        ⚡ Start Structural Code Audit →
+                    </button>
+                    <small style="display: block; text-align: center; color: var(--text-muted); font-size: 0.75rem;">
+                        Detects exact copies, renamed variables, edited comments/spacing, partial copies, and AST/control-flow structure.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Technology Spec -->
+            <div class="card" style="background: rgba(17, 29, 49, 0.6);">
+                <div class="card-body" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                    <strong style="color: var(--electric-blue); display: block; margin-bottom: 0.4rem;">💡 Code Forensics Capabilities</strong>
+                    • Direct Original vs Reference side-by-side comparison<br>
+                    • Indexed public repository &amp; prior submission check<br>
+                    • HTTPS public code search (Stack Overflow / GitHub)<br>
+                    • Variable &amp; identifier-agnostic token normalization<br>
+                    • Comment, docstring, and whitespace stripping<br>
+                    • Python AST &amp; multi-language control-flow skeleton<br>
+                    • Originality vs Similarity % &amp; Confirmed vs Possible status
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Validation / Error Message Banner -->
+<div id="code_compare_error" class="card" style="display: none; border-left: 4px solid var(--status-danger); margin-top: 1.5rem;">
+    <div class="card-body" style="color: var(--status-danger); font-weight: 600; font-size: 0.92rem;"></div>
+</div>
+
+<!-- Direct Two-Box Comparison Report -->
+<div id="code_compare_result" style="display: none; margin-top: 1.5rem;"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const compareBtn = document.getElementById('btn_analyze_compare');
+    if (!compareBtn || compareBtn.dataset.bound === 'true') return;
+    compareBtn.dataset.bound = 'true';
+
+    const origFileInput = document.getElementById('original_code_file');
+    const origTextInput = document.getElementById('original_code_text');
+    const refFileInput = document.getElementById('reference_code_file');
+    const refTextInput = document.getElementById('reference_code_text');
+    const origBadge = document.getElementById('orig_file_badge');
+    const refBadge = document.getElementById('ref_file_badge');
+    const errorBox = document.getElementById('code_compare_error');
+    const resultBox = document.getElementById('code_compare_result');
+    const csrfInput = document.getElementById('code_csrf_token');
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function updateFileBadge(input, badge) {
+        if (!badge) return;
+        if (input && input.files && input.files.length > 0) {
+            const f = input.files[0];
+            badge.textContent = f.name;
+            badge.style.display = 'inline-block';
+        } else {
+            badge.textContent = '';
+            badge.style.display = 'none';
+        }
+    }
+
+    if (origFileInput) {
+        origFileInput.addEventListener('change', function () {
+            updateFileBadge(origFileInput, origBadge);
+        });
+    }
+    if (refFileInput) {
+        refFileInput.addEventListener('change', function () {
+            updateFileBadge(refFileInput, refBadge);
+        });
+    }
+
+    function showError(msg) {
+        const body = errorBox.querySelector('.card-body');
+        body.textContent = msg;
+        errorBox.style.display = 'block';
+        resultBox.style.display = 'none';
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderReport(data) {
+        errorBox.style.display = 'none';
+
+        const status = data.detection_status || 'No Significant Match';
+        const statusCode = data.detection_status_code || 'no_match';
+        const badgeClass = statusCode === 'confirmed_match'
+            ? 'badge-danger'
+            : (statusCode === 'possible_similarity' ? 'badge-warning' : 'badge-success');
+        const borderVar = statusCode === 'confirmed_match'
+            ? 'status-danger'
+            : (statusCode === 'possible_similarity' ? 'status-warning' : 'status-success');
+
+        const orig = data.original || {};
+        const ref = data.reference || {};
+        const sections = data.matched_sections || [];
+        const fns = data.matched_functions || [];
+        const sbs = data.side_by_side || { target_lines: [], reference_lines: [] };
+
+        let sectionsHtml = '';
+        if (sections.length > 0) {
+            sectionsHtml = `
+                <div style="margin-bottom: 1.25rem;">
+                    <div style="font-size: 0.92rem; font-weight: 700; color: var(--electric-blue); margin-bottom: 0.55rem;">
+                        Matching Code Sections (${sections.length})
+                    </div>
+                    ${sections.map(sec => `
+                        <div style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 0.75rem; background: rgba(17, 29, 49, 0.45);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.8rem;">
+                                <span><strong>Original Lines ${escapeHtml(sec.target_lines)}</strong> ↔ <strong>Reference Lines ${escapeHtml(sec.reference_lines)}</strong> (${escapeHtml(sec.line_count)} matched lines)</span>
+                                <span class="badge badge-warning">${escapeHtml(sec.match_kind)} (${escapeHtml(sec.section_similarity)}%)</span>
+                            </div>
+                            <div class="diff-container" style="margin-top: 0.25rem;">
+                                <div class="diff-pane" style="padding: 0.65rem;">
+                                    <div class="diff-pane-title" style="font-size: 0.78rem;">Original: ${escapeHtml(orig.filename)}</div>
+                                    <pre style="margin: 0; font-size: 0.78rem; color: var(--text-secondary); white-space: pre-wrap; word-break: break-word;">${escapeHtml(sec.target_snippet)}</pre>
+                                </div>
+                                <div class="diff-pane" style="padding: 0.65rem;">
+                                    <div class="diff-pane-title" style="font-size: 0.78rem;">Reference: ${escapeHtml(ref.filename)}</div>
+                                    <pre style="margin: 0; font-size: 0.78rem; color: var(--text-secondary); white-space: pre-wrap; word-break: break-word;">${escapeHtml(sec.reference_snippet)}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else if (statusCode === 'no_match') {
+            sectionsHtml = `
+                <div style="padding: 0.9rem 1rem; margin-bottom: 1.25rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: rgba(16, 185, 129, 0.08); color: var(--text-secondary); font-size: 0.86rem;">
+                    No significant matching code sections were found between the Original and Reference samples.
+                </div>
+            `;
+        }
+
+        let fnsHtml = '';
+        if (fns.length > 0) {
+            fnsHtml = `
+                <div style="margin-bottom: 1.15rem;">
+                    <div style="font-size: 0.88rem; font-weight: 700; color: var(--electric-blue); margin-bottom: 0.45rem;">
+                        Matched Functions / Methods (${fns.length})
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        ${fns.map(fn => `
+                            <span class="badge badge-danger">${escapeHtml(fn.target_function)}() [L${escapeHtml(fn.target_lines)}] ≈ ${escapeHtml(fn.reference_function)}() [L${escapeHtml(fn.reference_lines)}] (${escapeHtml(fn.function_similarity)}%)</span>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        const origLinesHtml = (sbs.target_lines || []).map(l => `
+            <div class="code-line ${l.is_match ? 'matched' : ''}">
+                <span class="code-line-num">${escapeHtml(l.num)}</span>
+                <span class="code-line-text">${escapeHtml(l.text)}</span>
+            </div>
+        `).join('');
+
+        const refLinesHtml = (sbs.reference_lines || []).map(l => `
+            <div class="code-line ${l.is_match ? 'matched' : ''}">
+                <span class="code-line-num">${escapeHtml(l.num)}</span>
+                <span class="code-line-text">${escapeHtml(l.text)}</span>
+            </div>
+        `).join('');
+
+        resultBox.innerHTML = `
+            <div class="card" style="border-left: 4px solid var(--${borderVar});">
+                <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+                    <div>
+                        <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); font-weight: 700;">Direct Code Comparison Report</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); margin: 0.2rem 0; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                            <span>${escapeHtml(orig.filename)} ↔ ${escapeHtml(ref.filename)}</span>
+                            <span class="badge ${badgeClass}">${escapeHtml(status)}</span>
+                        </div>
+                        <div style="font-size: 0.84rem; color: var(--text-secondary);">
+                            Original: <strong>${escapeHtml(orig.language)}</strong> (${escapeHtml(orig.lines)} lines, ${escapeHtml(orig.source)}) &nbsp;|&nbsp;
+                            Reference: <strong>${escapeHtml(ref.language)}</strong> (${escapeHtml(ref.lines)} lines, ${escapeHtml(ref.source)})
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+                        <div style="text-align: right; min-width: 110px;">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Originality</div>
+                            <div style="font-size: 2.1rem; font-weight: 800; color: var(--status-success);">${escapeHtml(data.originality_score)}%</div>
+                        </div>
+                        <div style="text-align: right; min-width: 120px;">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Similarity</div>
+                            <div style="font-size: 2.3rem; font-weight: 800; color: var(--${borderVar});">${escapeHtml(data.similarity_score)}%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Detailed Comparison Breakdown</h3>
+                </div>
+                <div class="card-body">
+                    <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.15rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border-color);">
+                        <div>Normalized Token Similarity: <strong style="color: var(--text-primary);">${escapeHtml(data.token_similarity)}%</strong></div>
+                        <div>AST / Structural Similarity: <strong style="color: var(--text-primary);">${escapeHtml(data.structural_similarity)}%</strong></div>
+                        <div>Token Shingle Containment: <strong style="color: var(--text-primary);">${escapeHtml(data.shingle_containment)}%</strong></div>
+                        <div>Matched Lines: <strong style="color: var(--status-warning);">${escapeHtml(data.matched_line_count)}</strong></div>
+                        <div>Different Lines: <strong style="color: var(--text-primary);">${escapeHtml(data.different_line_count)}</strong></div>
+                        <div style="flex-basis: 100%; color: var(--electric-blue); margin-top: 0.25rem;">
+                            <strong>Explanation:</strong> ${escapeHtml(data.explanation)}
+                        </div>
+                    </div>
+
+                    ${sectionsHtml}
+                    ${fnsHtml}
+
+                    <div>
+                        <div style="font-size: 0.9rem; font-weight: 700; color: var(--electric-blue); margin-bottom: 0.5rem;">
+                            Side-by-Side Line Diff (Highlighted = Matching, Unhighlighted = Different)
+                        </div>
+                        <div class="diff-container">
+                            <div class="diff-pane">
+                                <div class="diff-pane-title">Original: ${escapeHtml(orig.filename)}</div>
+                                <div class="code-diff-viewer">${origLinesHtml}</div>
+                            </div>
+                            <div class="diff-pane">
+                                <div class="diff-pane-title">Reference: ${escapeHtml(ref.filename)}</div>
+                                <div class="code-diff-viewer">${refLinesHtml}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        resultBox.style.display = 'block';
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    compareBtn.addEventListener('click', async function () {
+        const hasOrigFile = origFileInput && origFileInput.files && origFileInput.files.length > 0;
+        const hasRefFile = refFileInput && refFileInput.files && refFileInput.files.length > 0;
+        const origText = origTextInput ? origTextInput.value : '';
+        const refText = refTextInput ? refTextInput.value : '';
+        const hasOrigText = origText.trim().length > 0;
+        const hasRefText = refText.trim().length > 0;
+
+        if (!hasOrigFile && !hasOrigText && !hasRefFile && !hasRefText) {
+            showError('Please provide both Original Source Code and Copyright / Reference Code (upload files or paste code).');
+            return;
+        }
+        if (!hasOrigFile && !hasOrigText) {
+            showError('Please provide Original Source Code (upload a file or paste code).');
+            return;
+        }
+        if (!hasRefFile && !hasRefText) {
+            showError('Please provide Copyright / Reference Code (upload a file or paste code).');
+            return;
+        }
+
+        const formData = new FormData();
+        if (csrfInput && csrfInput.value) {
+            formData.append('csrf_token', csrfInput.value);
+        }
+        if (hasOrigFile) {
+            formData.append('original_file', origFileInput.files[0]);
+        } else {
+            formData.append('original_code', origText);
+        }
+        if (hasRefFile) {
+            formData.append('reference_file', refFileInput.files[0]);
+        } else {
+            formData.append('reference_code', refText);
+        }
+
+        const prevLabel = compareBtn.textContent;
+        compareBtn.disabled = true;
+        compareBtn.textContent = 'Analyzing Both Code Samples...';
+        errorBox.style.display = 'none';
+
+        try {
+            const resp = await fetch("{{ url_for('detection.compare_two_codes') }}", {
+                method: 'POST',
+                headers: csrfInput && csrfInput.value ? { 'X-CSRFToken': csrfInput.value } : {},
+                body: formData
+            });
+
+            let payload = null;
+            try {
+                payload = await resp.json();
+            } catch (parseErr) {
+                throw new Error(`Unexpected server response (HTTP ${resp.status}).`);
+            }
+
+            if (!resp.ok || !payload || !payload.success) {
+                showError((payload && payload.error) ? payload.error : `Comparison failed (HTTP ${resp.status}).`);
+                return;
+            }
+
+            renderReport(payload);
+        } catch (err) {
+            showError(`Network or server error: ${err.message || err}`);
+        } finally {
+            compareBtn.disabled = false;
+            compareBtn.textContent = prevLabel;
+        }
+    });
+})();
+</script>
+{% endblock %}

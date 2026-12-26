@@ -1,0 +1,16 @@
+# Secrets and local environment configuration
+.env
+.env.*
+!.env.example
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Runtime SQLite / storage artifacts
+*.db-wal
+*.db-shm
+storage/keys/*.pem

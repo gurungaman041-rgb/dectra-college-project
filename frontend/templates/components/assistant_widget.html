@@ -1,0 +1,55 @@
+<!-- DECTRA AI Floating Assistant Widget -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assistant.css') }}">
+
+<div id="dectraAiWidget" data-csrf="{{ csrf_token() }}" data-endpoint="{{ request.endpoint or '' }}">
+    <button type="button" id="dectraAiFab" class="dectra-ai-fab" aria-label="Open DECTRA AI Assistant">
+        <span>✨</span>
+        <span>DECTRA AI</span>
+    </button>
+
+    <section id="dectraAiPanel" class="dectra-ai-panel" role="dialog" aria-label="DECTRA AI Assistant">
+        <header class="dectra-ai-header">
+            <div class="dectra-ai-title-wrap">
+                <div class="dectra-ai-avatar">🤖</div>
+                <div>
+                    <div class="dectra-ai-title">DECTRA AI</div>
+                    <div class="dectra-ai-subtitle">
+                        <span id="dectraStatusDot" class="dectra-status-dot"></span>
+                        <span id="dectraStatusText">Connecting...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dectra-ai-header-actions">
+                <button type="button" id="dectraAiNew" class="dectra-icon-btn" title="New conversation">New</button>
+                <button type="button" id="dectraAiClear" class="dectra-icon-btn" title="Clear conversation">Clear</button>
+                <button type="button" id="dectraAiClose" class="dectra-icon-btn" title="Close" aria-label="Close chat">✕</button>
+            </div>
+        </header>
+
+        <div class="dectra-ai-toolbar">
+            <select id="dectraAiConvSelect" class="dectra-conv-select" aria-label="Conversation history">
+                <option value="">New conversation</option>
+            </select>
+        </div>
+
+        <div id="dectraAiBanner" class="dectra-ai-banner" role="alert"></div>
+
+        <div id="dectraAiMessages" class="dectra-ai-messages" aria-live="polite"></div>
+
+        <div id="dectraAiSuggestions" class="dectra-suggestions"></div>
+
+        <div class="dectra-ai-composer">
+            <textarea
+                id="dectraAiInput"
+                class="dectra-input"
+                rows="1"
+                maxlength="2000"
+                placeholder="Ask DECTRA AI (Shift+Enter for new line)..."
+                aria-label="Message DECTRA AI"
+            ></textarea>
+            <button type="button" id="dectraAiSend" class="dectra-send-btn">Send</button>
+        </div>
+    </section>
+</div>
+
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>

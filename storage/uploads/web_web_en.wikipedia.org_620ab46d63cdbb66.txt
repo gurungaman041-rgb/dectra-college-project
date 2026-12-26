@@ -1,0 +1,53 @@
+TITLE: Help:URL - Wikipedia
+DOMAIN: en.wikipedia.org
+
+HEADINGS:
+[H2] Main menu Main menu Navigation Main page Contents Current events Random article About Wikipedia Contact us Contribute Help Learn to edit Community portal Recent changes Upload file Special pages Search Appearance Donate Create account Log in Personal tools Donate Create account Log in Contents
+[H1] (Top) 1 Linking to URLs Toggle Linking to URLs subsection 1.1 Fixing links with unsupported characters 2 URLs of Wikipedia pages Toggle URLs of Wikipedia pages subsection 2.1 Shorter URL 3 URLs on other Wikimedia projects 4 Templates and programming 5 See also Toggle the table of contents Help : URL
+[H2] Linking to URLs
+[H3] Fixing links with unsupported characters
+[H2] The URL must start with a supported URLs containing certain characters will display and link incorrectly unless those characters are { { urlencode: } } parser function). This list is | %20 %22 %27 %2C %3B %3C %3E %3F %5B %5D %7B %7C %7D Single apostrophes do not need to be encoded, but unencoded multiples will be parsed as italic or bold markup Titles containing certain characters will display and link incorrectly unless those characters are encoded with HTML character references. | space & #91; & #93; & #124; Even though PHP's %3B %40 %24 %21 %2A %28 %29 %2C %2F %7E %3A URLs of Wikipedia pages
+[H3] Shorter URL
+[H2] URLs on other Wikimedia projects
+[H2] Templates and programming
+[H2] See also
+
+BODY CONTENT:
+11 languages Català Deutsch Français Bahasa Indonesia 日本語 한국어 සිංහල ไทย Türkçe Tiếng Việt 中文 Help page Talk English Read View source View history Tools Tools Actions Read View source View history General What links here Related changes Upload file Permanent link Page information Get shortened URL Switch to legacy parser Print/export Download as PDF Printable version In other projects Meta-Wiki Wikiversity Wikidata item Appearance From Wikipedia, the free encyclopedia This page is about various URLs of Wikipedia and other Wikimedia servers. For how to markup links, see "WP:URL" redirects here. For the user rights log, see It explains concepts or processes used by the Wikipedia community. It is not one of Like all pages on the
+
+The instructions on this page mainly apply to editing Linking and diffs Categorization Moving and redirecting Merging Splitting Importing and copying Protecting Additional When editing a page, hyperlinks to other pages within Wikipedia (or other Wikimedia projects) are normally made as [[...]] syntax described at
+
+There are three forms of external link syntax:
+
+If the URL is simply included in the wikitext, without square brackets, then it appears as written, and a hyperlink is created: https://meta.wikimedia.org/ produces If the URL is placed in square brackets, then a hyperlink is created with a serial number as its label: [https://meta.wikimedia.org/] gives If the URL is placed in square brackets followed by a space and some text, then that text is used as the label for the hyperlink: [https://meta.wikimedia.org/ Wikimedia] gives Making a link to elsewhere on the same server as the wiki can be simplified by using {{SERVER}} . Example: [{{SERVER}}/relative/url] .
+
+To suppress the external link icon, place the external link between < span class="plainlinks" > ... < / span > tags.
+
+English Wikipedia's URLs begin
+
+The main form of a URL to a Wikipedia page: An alternative form: The page name may include a
+
+Other URLs associated with a page are constructed by adding a query string. The string can be added to either of the above forms (as in
+
+Extended URLs are used:
+
+To go to a To go to the edit page (or view the source of a protected page): To access the To link to a particular version of a page: To link to a To To purge a page from the server cache (to have it rendered with the latest template versions etc.): To perform certain other defined actions, replacing To obtain the raw wikitext of a page without downloading the full HTML: To display the page in To view a To specify parameters for a To display a page in a particular To display a page with a particular interface language: To display a page with a particular banner from a page linked at The below To display a page with a script loaded from the MediaWiki namespace: To display a page formatted for mobile devices, add .m after en If constructing URLs for Wikipedia pages, remember to convert spaces into underscores, and to percent-code special characters where necessary, as described in the previous section. (For how to do this in template code, see
+
+Various kinds of error messages may appear if an invalid URL, or one to which you do not have access, is submitted. In other cases the URL may redirect to a valid one (for example, page titles are converted to their
+
+An unofficial redirect site mentioned at
+
+https:/ /enwp.org/ https:/ /enwp.org?curid=pageid enwp.org is not controlled by the
+
+The second form can make a long page name into a short code.
+It uses
+
+Other projects use similar URLs to those of English Wikipedia, except that the domain names vary:
+
+Note that
+
+Other projects may also use different strings in place of "/w/" and "/wiki/" in URLs. For details, see the
+
+For use in
+
+Most programmatic interaction with Wikipedia can be performed most efficiently using the API, for which URLs beginning

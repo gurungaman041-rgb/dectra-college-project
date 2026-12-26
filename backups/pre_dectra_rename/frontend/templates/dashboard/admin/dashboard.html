@@ -1,0 +1,255 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Admin Console — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Forensic System Administrator Console{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Forensic System Supervision Console</h1>
+        <p class="page-subtitle">User lifecycle management, system-wide audit telemetry, and hot transactional database backup controls.</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <form method="POST" action="{{ url_for('admin.create_backup') }}" style="display: inline-block;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary btn-sm">
+                💾 Create Hot SQLite Backup
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- System Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header"><span>Registered Users</span><span>👥</span></div>
+        <div class="stat-value">{{ stats.total_users }}</div>
+        <div class="stat-desc">Active accounts</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><span>Total Ingested Scans</span><span>📊</span></div>
+        <div class="stat-value">{{ stats.total_detections }}</div>
+        <div class="stat-desc">Audits performed</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><span>Indexed References</span><span>📚</span></div>
+        <div class="stat-value" style="color: var(--accent-teal);">{{ stats.total_references }}</div>
+        <div class="stat-desc">Baseline catalog</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><span>Vault Sealed Evidence</span><span>🔒</span></div>
+        <div class="stat-value" style="color: var(--accent-blue);">{{ stats.total_evidence }}</div>
+        <div class="stat-desc">Immutable packages</div>
+    </div>
+</div>
+
+<!-- User Lifecycle Supervision -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+        <h3 class="card-title">User Account Directory & Access Control</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td><code>#{{ u.id }}</code></td>
+                        <td><strong>{{ u.full_name }}</strong></td>
+                        <td>{{ u.email }}</td>
+                        <td>
+                            <span class="badge {% if u.is_admin %}badge-danger{% else %}badge-info{% endif %}">
+                                {{ u.role.upper() }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge badge-success">Active</span>
+                            {% else %}
+                                <span class="badge badge-danger">Deactivated</span>
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--text-muted); font-size: 0.8rem;">
+                            {{ u.created_at.strftime('%Y-%m-%d') }}
+                        </td>
+                        <td>
+                            {% if u.id != current_user.id %}
+                                <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm" style="{% if u.is_active %}color: #f87171;{% else %}color: #34d399;{% endif %}">
+                                        {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Current User</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Database Hot Backups & Restorations -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+        <h3 class="card-title">Database Hot Backup Archives</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Backup Archive Name</th>
+                    <th>Size</th>
+                    <th>Created Timestamp</th>
+                    <th>Note</th>
+                    <th>Recovery Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if backups %}
+                    {% for b in backups %}
+                        <tr>
+                            <td><code>{{ b.filename }}</code></td>
+                            <td>{{ b.size_kb }} KB</td>
+                            <td style="color: var(--text-muted); font-size: 0.8rem;">{{ b.created_at }}</td>
+                            <td style="font-size: 0.82rem; color: var(--text-secondary);">{{ b.note or 'Manual Snapshot' }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.restore_backup', filename=b.filename) }}" onsubmit="return confirm('Restore database from this snapshot? Active database will be backed up automatically before replacement.');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--accent-teal);">
+                                        🔄 Restore Snapshot
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            No backup snapshots created yet. Click "Create Hot SQLite Backup" above to generate one.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- System Audit Logs -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">System-Wide Security & Event Audit Logs</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Event Type</th>
+                    <th>User ID</th>
+                    <th>Resource</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if audit_logs %}
+                    {% for log in audit_logs %}
+                        <tr>
+                            <td><span class="badge badge-info">{{ log.action }}</span></td>
+                            <td><code>#{{ log.user_id or 'System' }}</code></td>
+                            <td>{{ log.resource_type or 'global' }}</td>
+                            <td style="font-size: 0.82rem;">{{ log.details }}</td>
+                            <td><code>{{ log.ip_address or '127.0.0.1' }}</code></td>
+                            <td style="color: var(--text-muted); font-size: 0.78rem;">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            No system audit logs found.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- DECTRA AI Assistant Configuration -->
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3 class="card-title">DECTRA AI Assistant Configuration</h3>
+        {% if ai_providers[ai_config.provider].configured %}
+            <span class="badge badge-success">{{ ai_config.provider.upper() }} KEY SET</span>
+        {% else %}
+            <span class="badge badge-warning">API KEY REQUIRED</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            API keys are read strictly from <code>.env</code> or server environment variables (<code>GEMINI_API_KEY</code>, <code>GOOGLE_API_KEY</code>, or <code>OPENAI_API_KEY</code>) and are never stored in the database or exposed to browsers.
+        </p>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; font-size: 0.82rem;">
+            {% for key, info in ai_providers.items() %}
+                <div style="padding: 0.55rem 0.85rem; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                    <strong>{{ info.label }}</strong>:
+                    {% if info.configured %}
+                        <span style="color: var(--status-success);">Configured</span>
+                    {% else %}
+                        <span style="color: var(--status-warning);">Missing <code>{{ info.env_var_hint }}</code></span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <form method="POST" action="{{ url_for('assistant.admin_update_config') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Active Provider</label>
+                    <select name="provider" class="form-control">
+                        <option value="gemini" {% if ai_config.provider == 'gemini' %}selected{% endif %}>Google Gemini API</option>
+                        <option value="openai" {% if ai_config.provider == 'openai' %}selected{% endif %}>OpenAI API</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Model Name</label>
+                    <input type="text" name="model" class="form-control" value="{{ ai_config.model }}" placeholder="gemini-3.5-flash-lite or gpt-4o-mini">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Temperature (0.0 – 1.0)</label>
+                    <input type="number" step="0.1" min="0" max="1" name="temperature" class="form-control" value="{{ ai_config.temperature }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Max Response Tokens</label>
+                    <input type="number" min="100" max="2048" name="max_tokens" class="form-control" value="{{ ai_config.max_tokens }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Retention Policy (Days)</label>
+                    <input type="number" min="1" max="365" name="retention_days" class="form-control" value="{{ ai_config.retention_days }}">
+                </div>
+            </div>
+            <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; margin: 0.5rem 0 1rem; cursor: pointer;">
+                <input type="checkbox" name="persistence_enabled" {% if ai_config.persistence_enabled %}checked{% endif %}>
+                <span>Persist conversation history in SQLite database</span>
+            </label>
+            <div>
+                <button type="submit" class="btn btn-primary btn-sm">💾 Save DECTRA AI Settings</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

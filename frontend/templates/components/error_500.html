@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}500 Server Error — DECTRA{% endblock %}
+
+{% block body_content %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem;">
+    <div style="max-width: 480px;">
+        <div style="font-size: 4rem; font-weight: 800; color: var(--status-danger); margin-bottom: 0.5rem;">500</div>
+        <h1 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem;">Internal Pipeline Exception</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">
+            An unexpected error occurred during execution. The event has been flagged in the system audit logs.
+        </p>
+        <a href="{{ url_for('dashboard.home') }}" class="btn btn-secondary">
+            Return to Safety →
+        </a>
+    </div>
+</div>
+{% endblock %}

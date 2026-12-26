@@ -1,0 +1,183 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Analysis Workspace — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Forensic Analysis Pipeline Workspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Analysis Workspace: <code>{{ job.analysis_id[:8] }}</code></h1>
+        <p class="page-subtitle">Deterministic 7-stage forensic pipeline inspecting <strong>{{ detection.file_name }}</strong>.</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <span id="jobStatusBadge" class="badge {% if job.status == 'completed' %}badge-success{% elif job.status == 'processing' %}badge-info{% elif job.status == 'failed' %}badge-danger{% else %}badge-warning{% endif %}" style="padding: 0.5rem 0.9rem; font-size: 0.85rem;">
+            {{ job.status.upper() }}
+        </span>
+        <a href="{{ url_for('analysis.queue') }}" class="btn btn-secondary btn-sm">Queue View</a>
+    </div>
+</div>
+
+<!-- Main Workspace Layout -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+    <!-- Left Column: Pipeline Execution & Progress -->
+    <div>
+        <!-- Execution Monitor Card -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">7-Stage Forensic Execution Pipeline</h3>
+                    <small style="color: var(--text-muted);">Status: <span id="stageStatusText" style="color: var(--accent-teal); font-weight: 600;">{{ job.stage_name }}</span></small>
+                </div>
+                <div style="text-align: right;">
+                    <span id="progressPercentText" style="font-size: 1.4rem; font-weight: 800; color: var(--accent-teal);">{{ job.progress|round(0) }}%</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Progress Bar -->
+                <div class="progress-bar-container">
+                    <div id="pipelineProgressBar" class="progress-bar-fill" style="width: {{ job.progress }}%;"></div>
+                </div>
+
+                <!-- 7 Stages List -->
+                <div class="stage-pipeline">
+                    {% for num, stage_title in stages %}
+                        <div id="stage-item-{{ num }}" class="stage-item {% if job.current_stage > num %}completed{% elif job.current_stage == num %}active{% endif %}">
+                            <div class="stage-circle">
+                                {% if job.current_stage > num %}✓{% else %}{{ num }}{% endif %}
+                            </div>
+                            <div style="flex-grow: 1;">
+                                <div style="font-weight: 600; font-size: 0.9rem;">Stage {{ num }}: {{ stage_title }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                    {% if num == 1 %}Validate file signature, size limit, and cryptographic digest
+                                    {% elif num == 2 %}Extract text via PyMuPDF/DOCX or OCR visual layer
+                                    {% elif num == 3 %}Generate word-level $k$-shingles or 2D DCT pHash/dHash
+                                    {% elif num == 4 %}Cross-reference candidate against authorized corpus index
+                                    {% elif num == 5 %}Align matched segments and calculate Jaccard & cosine scores
+                                    {% elif num == 6 %}Persist forensic telemetry and compile match summary
+                                    {% elif num == 7 %}Seal evidence with Ed25519 signature and compile PDF dossier
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Action Controls -->
+                <div id="analysisActionControls" style="display: flex; gap: 1rem; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+                    {% if job.status in ['pending', 'failed'] %}
+                        <form method="POST" action="{{ url_for('analysis.start_analysis', analysis_id=job.analysis_id) }}" style="display: inline-block;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary">
+                                ⚡ {% if job.status == 'failed' %}Retry Analysis{% else %}Launch Analysis Engine{% endif %}
+                            </button>
+                        </form>
+                    {% elif job.status == 'completed' %}
+                        <a href="{{ url_for('results.view_results', detection_id=detection.detection_id) }}" class="btn btn-primary">
+                            📊 View Forensic Results →
+                        </a>
+                    {% endif %}
+
+                    {% if job.status in ['pending', 'processing'] %}
+                        <form method="POST" action="{{ url_for('analysis.cancel_analysis', analysis_id=job.analysis_id) }}" style="display: inline-block;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-secondary" style="color: #f87171;">
+                                ✕ Cancel Job
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Preview Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Subject Content Excerpt</h3>
+            </div>
+            <div class="card-body">
+                {% if detection.detection_type == 'text' %}
+                    <div style="background-color: var(--bg-card); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); max-height: 250px; overflow-y: auto; font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; color: var(--text-secondary);">
+                        {{ detection.extracted_text or 'No textual preview available.' }}
+                    </div>
+                {% else %}
+                    <div style="text-align: center; background-color: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem;">Visual media asset registered for perceptual hashing:</p>
+                        <code style="color: var(--accent-teal);">{{ detection.file_name }}</code>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Settings & Metadata -->
+    <div>
+        <!-- Asset Specification Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Asset Specification</h3>
+            </div>
+            <div class="card-body" style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                <div>
+                    <span style="color: var(--text-muted); display: block;">File Name:</span>
+                    <strong>{{ detection.file_name }}</strong>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); display: block;">Modality:</span>
+                    <span class="badge {% if detection.detection_type == 'text' %}badge-info{% else %}badge-warning{% endif %}">
+                        {{ detection.detection_type.upper() }}
+                    </span>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); display: block;">File Size:</span>
+                    <strong>{{ ((detection.file_size or 0) / 1024)|round(1) }} KB</strong>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); display: block;">Cryptographic SHA-256 Digest:</span>
+                    <code style="font-size: 0.72rem; word-break: break-all;">{{ detection.file_hash or 'Calculating...' }}</code>
+                </div>
+                {% if detection.detection_type == 'text' %}
+                    <div>
+                        <span style="color: var(--text-muted); display: block;">Content Metrics:</span>
+                        <strong>{{ detection.word_count }} words / {{ detection.char_count }} characters</strong>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Analysis Settings Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Analysis Threshold Settings</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('analysis.start_analysis', analysis_id=job.analysis_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label class="form-label">Similarity Threshold Trigger (%)</label>
+                        <input type="number" name="threshold" class="form-control" value="{{ (job.similarity_threshold * 100)|round(0) if job.similarity_threshold else 30 }}" min="5" max="95" step="5" {% if job.status == 'processing' %}disabled{% endif %}>
+                        <small style="color: var(--text-muted); display: block; margin-top: 0.3rem;">
+                            Matches with score exceeding this value trigger alert flags.
+                        </small>
+                    </div>
+
+                    {% if job.status in ['pending', 'failed'] %}
+                        <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%;">
+                            Save Threshold & Start
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const isRunning = {{ 'true' if job.status == 'processing' else 'false' }};
+        initAnalysisTracker("{{ job.analysis_id }}", isRunning);
+    });
+</script>
+{% endblock %}

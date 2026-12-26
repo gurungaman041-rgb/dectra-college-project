@@ -1,0 +1,83 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Evidence Vault — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Cryptographic Digital Evidence Vault{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Evidence Vault & Chain of Custody</h1>
+        <p class="page-subtitle">Immutable repository of cryptographically sealed assets with SHA-256 digests and Ed25519 digital signatures.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Evidence ID</th>
+                    <th>Preserved File</th>
+                    <th>SHA-256 Hash</th>
+                    <th>Similarity Score</th>
+                    <th>Integrity State</th>
+                    <th>Preserved Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if records %}
+                    {% for ev in records %}
+                        <tr>
+                            <td><code>{{ ev.evidence_id }}</code></td>
+                            <td><strong>{{ ev.original_file_name }}</strong></td>
+                            <td><code style="font-size: 0.72rem;">{{ ev.original_file_hash[:16] }}...</code></td>
+                            <td>
+                                {% if ev.similarity_score >= 70 %}
+                                    <span style="color: var(--status-danger); font-weight: 700;">{{ ev.similarity_score }}%</span>
+                                {% elif ev.similarity_score >= 35 %}
+                                    <span style="color: var(--status-warning); font-weight: 700;">{{ ev.similarity_score }}%</span>
+                                {% else %}
+                                    <span style="color: var(--status-success);">{{ ev.similarity_score or 0 }}%</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if ev.integrity_verified %}
+                                    <span class="badge badge-success">✓ Verified</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Unchecked</span>
+                                {% endif %}
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.8rem;">
+                                {{ ev.created_at.strftime('%Y-%m-%d %H:%M') }}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.4rem;">
+                                    <a href="{{ url_for('evidence.view_evidence', evidence_id=ev.evidence_id) }}" class="btn btn-secondary btn-sm">
+                                        Dossier
+                                    </a>
+                                    <form method="POST" action="{{ url_for('evidence.verify_evidence', evidence_id=ev.evidence_id) }}" style="display: inline-block;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-secondary btn-sm" title="Verify SHA-256 Hash">
+                                            🔍
+                                        </button>
+                                    </form>
+                                    <a href="{{ url_for('evidence.download_evidence', evidence_id=ev.evidence_id) }}" class="btn btn-primary btn-sm" title="Download Sealed File">
+                                        📥
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No evidence packages preserved yet. Completed scans automatically seal proof into this vault.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

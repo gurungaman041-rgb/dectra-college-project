@@ -1,0 +1,1 @@
+Chain of custody in electronic discovery demands continuous integrity verification using asymmetric digital signatures and SHA-256 cryptographic digests. Evidence stored without tamper-evident verification is legally inadmissible in civil copyright litigation. Timestamps must be synchronized against universal coordinated time with immutable access logs.

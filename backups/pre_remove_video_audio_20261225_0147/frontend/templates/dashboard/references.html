@@ -1,0 +1,140 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Reference Sources — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Authorized Reference Corpus Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Authorized Reference Corpus</h1>
+        <p class="page-subtitle">Curated baseline repositories against which submitted works are mathematically and perceptually cross-referenced.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('addRefCard').scrollIntoView({behavior: 'smooth'})">
+        ➕ Index New Reference
+    </button>
+</div>
+
+<!-- Reference Corpus Table -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Indexed Assets in Verification Corpus ({{ references|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Reference ID</th>
+                    <th>Asset Name</th>
+                    <th>Modality</th>
+                    <th>Rights Holder / Creator</th>
+                    <th>License / Rights Basis</th>
+                    <th>Source Attribution</th>
+                    <th>Indexing State</th>
+                    {% if current_user.is_admin %}<th>Action</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% if references %}
+                    {% for ref in references %}
+                        <tr>
+                            <td><code>{{ ref.reference_id }}</code></td>
+                            <td><strong>{{ ref.file_name }}</strong></td>
+                            <td>
+                                <span class="badge {% if ref.content_type == 'text' %}badge-info{% else %}badge-warning{% endif %}">
+                                    {{ ref.content_type.upper() }}
+                                </span>
+                            </td>
+                            <td>{{ ref.creator_info or 'Unknown / Unspecified' }}</td>
+                            <td style="font-size: 0.82rem; color: var(--text-secondary);">{{ ref.license_info or 'All Rights Reserved' }}</td>
+                            <td>
+                                {% if ref.source_url and ref.source_url.startswith('http') %}
+                                    <a href="{{ ref.source_url }}" target="_blank" style="color: var(--accent-teal); font-size: 0.8rem;">
+                                        Verified Source ↗
+                                    </a>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-size: 0.8rem;">{{ ref.source_url or 'Internal Corpus' }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge badge-success">✓ {{ ref.indexing_status.upper() }}</span>
+                            </td>
+                            {% if current_user.is_admin %}
+                                <td>
+                                    <form method="POST" action="{{ url_for('references.delete_reference', id=ref.id) }}" onsubmit="return confirm('Remove reference asset from index?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-secondary btn-sm" style="color: #f87171;">Remove</button>
+                                    </form>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No reference material indexed. Add reference documents or images below to build the comparison catalog.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Upload & Index New Reference Form -->
+<div id="addRefCard" class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3 class="card-title">Index New Authorized Reference Material</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('references.add_reference') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="form-group">
+                    <label class="form-label">Content Modality</label>
+                    <select name="content_type" class="form-control" required>
+                        <option value="text">Text (Document, Article, Publication)</option>
+                        <option value="image">Image (Visual Asset, Graphic, Photo)</option>
+                        <option value="video">Video (MP4, AVI, MKV, MOV, WEBM)</option>
+                        <option value="audio">Audio & Music (WAV, MP3, OGG, FLAC)</option>
+                        <option value="code">Source Code (Python, JS, Java, C++, HTML, CSS)</option>
+                        <option value="website">Website (Web Snapshot & Mirror)</option>
+                        <option value="link">Link & Domain Reference</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Upload Reference File (TXT, PDF, DOCX, PNG, JPG)</label>
+                    <input type="file" name="reference_file" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Original Creator / Rights Holder</label>
+                    <input type="text" name="creator_info" class="form-control" placeholder="e.g. IEEE Computer Society or Dr. Alan Vane">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Licensing & Permissions Details</label>
+                    <input type="text" name="license_info" class="form-control" placeholder="e.g. CC-BY-4.0 or Proprietary Enterprise Standard">
+                </div>
+
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label">Verified Source URL</label>
+                    <input type="text" name="source_url" class="form-control" placeholder="https://repository.domain.org/asset/canonical-uri">
+                </div>
+
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label">Alternative: Direct Text Paste</label>
+                    <textarea name="raw_text" class="form-control" placeholder="Optional: If uploading text directly without file..." style="min-height: 100px;"></textarea>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+                <button type="submit" class="btn btn-primary">
+                    ⚡ Index Into Verification Corpus
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

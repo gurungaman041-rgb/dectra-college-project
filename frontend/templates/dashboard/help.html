@@ -1,0 +1,92 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Help & Documentation — DECTRA{% endblock %}
+{% block topbar_title %}Forensic Documentation & Methodology Reference{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Forensic Methodology & Documentation</h1>
+        <p class="page-subtitle">Comprehensive guide to algorithmic detection models, cryptographic evidence standards, and legal determinations.</p>
+    </div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2rem;">
+    <!-- Architecture Breakdown -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">1. Detection Engine Architecture</h3>
+        </div>
+        <div class="card-body" style="font-size: 0.9rem; line-height: 1.7; color: var(--text-secondary);">
+            <p style="margin-bottom: 1rem;">
+                DECTRA uses a decoupled multi-modal detection pipeline:
+            </p>
+            <ul style="padding-left: 1.5rem; margin-bottom: 1rem;">
+                <li>
+                    <strong style="color: var(--text-primary);">Text Modality:</strong> Hybrid architecture combining Ratcliff-Obershelp sequence alignment, word-level $k$-shingling ($k=3, 4$) with Jaccard containment calculation, and sublinear Term Frequency-Inverse Document Frequency (TF-IDF) vector cosine similarity.
+                </li>
+                <li>
+                    <strong style="color: var(--text-primary);">Image Modality:</strong> 2D Discrete Cosine Transform (DCT) perceptual hashing on a 32×32 luminance matrix, retaining the top 8×8 low-frequency components against median intensity. Resistant to lossy JPEG compression, scaling, color saturation, and watermarks.
+                </li>
+                <li>
+                    <strong style="color: var(--text-primary);">OCR Preprocessing:</strong> Embedded Tesseract engine with contrast and edge sharpening filters to extract text layers from raster images and scanned PDF documents.
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 7-Stage Pipeline Documentation -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">2. Core 7-Stage Analysis Pipeline</h3>
+        </div>
+        <div class="card-body" style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+                <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <strong style="color: var(--accent-teal);">Stage 1: File Validation</strong><br>
+                    Verifies magic byte headers, enforces size limits (50MB), and computes baseline SHA-256 cryptographic digest.
+                </div>
+                <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <strong style="color: var(--accent-teal);">Stage 2: Content Extraction</strong><br>
+                    Extracts raw text from PDF, DOCX, and TXT files, or pre-processes images through OCR if embedded text is detected.
+                </div>
+                <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <strong style="color: var(--accent-teal);">Stage 3: Content Fingerprinting</strong><br>
+                    Computes $k$-shingle sets, paragraph tokens, or 64-bit hex perceptual hashes (pHash/dHash).
+                </div>
+                <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <strong style="color: var(--accent-teal);">Stage 4: Similarity Comparison</strong><br>
+                    Compares fingerprints against indexed reference corpus, computing cosine and Jaccard metrics.
+                </div>
+                <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <strong style="color: var(--accent-teal);">Stage 5: Match Identification</strong><br>
+                    Ranks correspondences, extracts side-by-side excerpts, and pulls creator and licensing attribution.
+                </div>
+                <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <strong style="color: var(--accent-teal);">Stage 6: Analysis Summary</strong><br>
+                    Categorizes risk levels (High, Potential, None) and stores structured telemetry.
+                </div>
+                <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <strong style="color: var(--accent-teal);">Stage 7: Evidence & Reporting</strong><br>
+                    Seals original asset into vault with Ed25519 signature and compiles certified PDF report.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cryptographic Standard & Legal Disclaimer -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">3. Legal Admissibility & Forensic Integrity</h3>
+        </div>
+        <div class="card-body" style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+            <p style="margin-bottom: 0.75rem;">
+                <strong style="color: var(--accent-blue);">Cryptographic Chain of Custody:</strong> Every evidence dossier generated by DECTRA is protected by asymmetric Ed25519 signatures. The SHA-256 digest of original files is calculated before and after processing to prove zero alteration.
+            </p>
+            <p>
+                <strong style="color: var(--status-warning);">Legal Boundary Disclaimer:</strong> An automated similarity percentage indicates mathematical correspondence and does NOT constitute a judicial determination of copyright infringement. Contextual factors such as fair use, independent creation, and authorized licensing require qualified intellectual property legal review.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

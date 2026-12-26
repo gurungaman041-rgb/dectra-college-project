@@ -1,0 +1,297 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Dashboard — DECTRA{% endblock %}
+{% block topbar_title %}Forensic Intelligence Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome & Quick Actions -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Welcome, {{ current_user.full_name }}</h1>
+        <p class="page-subtitle">Real-time telemetry, reference corpus indexing, and digital evidence custody status.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{{ url_for('detection.new_detection') }}" class="btn btn-primary btn-sm">➕ New Audit</a>
+        <a href="{{ url_for('detection.text_detection') }}" class="btn btn-secondary btn-sm">📄 Text</a>
+        <a href="{{ url_for('detection.image_detection') }}" class="btn btn-secondary btn-sm">🖼️ Image</a>
+        <a href="{{ url_for('detection.code_detection') }}" class="btn btn-secondary btn-sm">💻 Code</a>
+        <a href="{{ url_for('analysis.queue') }}" class="btn btn-secondary btn-sm">⚡ Queue</a>
+    </div>
+</div>
+
+<!-- Key Database Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <span>Total Audits</span>
+            <span>📊</span>
+        </div>
+        <div class="stat-value">{{ total_scans }}</div>
+        <div class="stat-desc">Lifetime processed assets</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span>Text Scans</span>
+            <span>📄</span>
+        </div>
+        <div class="stat-value">{{ text_scans }}</div>
+        <div class="stat-desc">Documents & text passages</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span>Image Scans</span>
+            <span>🖼️</span>
+        </div>
+        <div class="stat-value">{{ image_scans }}</div>
+        <div class="stat-desc">Visual & perceptual audits</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span>Potential Matches</span>
+            <span>⚠️</span>
+        </div>
+        <div class="stat-value" style="color: var(--status-warning);">{{ potential_matches }}</div>
+        <div class="stat-desc">Flagged for human review</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span>Pending Analyses</span>
+            <span>⏳</span>
+        </div>
+        <div class="stat-value" style="color: var(--accent-teal);">{{ pending_jobs }}</div>
+        <div class="stat-desc">Active queue background tasks</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span>Completed</span>
+            <span>✅</span>
+        </div>
+        <div class="stat-value" style="color: var(--status-success);">{{ completed_scans }}</div>
+        <div class="stat-desc">Evidence sealed into vault</div>
+    </div>
+</div>
+
+<!-- Detection Activity Chart & Engine Status Grid -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+    <!-- Chart.js Activity -->
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h3 class="card-title">Detection Audit Volume (Last 7 Days)</h3>
+            <span class="badge badge-info">Real-Time Aggregation</span>
+        </div>
+        <div class="card-body">
+            <div style="height: 240px; position: relative;">
+                <canvas id="auditActivityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Engine Status -->
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h3 class="card-title">Forensic Engine Status</h3>
+            <span class="badge badge-success">ACTIVE</span>
+        </div>
+        <div class="card-body" style="padding: 1rem 1.25rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.85rem;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Text Similarity Engine:</span>
+                    <strong style="color: var(--status-success);">{{ engine_status.text_detector }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Image pHash / ORB:</span>
+                    <strong style="color: var(--status-success);">{{ engine_status.image_detector }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Tesseract OCR:</span>
+                    <strong style="color: var(--accent-teal);">{{ engine_status.ocr_service }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Cryptographic Vault:</span>
+                    <strong style="color: var(--status-success);">{{ engine_status.evidence_vault }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-bottom: 0.2rem;">
+                    <span style="color: var(--text-secondary);">Indexed References:</span>
+                    <strong style="color: var(--accent-blue);">{{ engine_status.indexed_references }} Assets</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Detection Activity Table -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Recent Detection Activity</h3>
+        <a href="{{ url_for('history.list_history') }}" style="font-size: 0.85rem;">View Full History →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Detection ID</th>
+                    <th>File / Content</th>
+                    <th>Type</th>
+                    <th>Similarity Score</th>
+                    <th>Matches</th>
+                    <th>Status</th>
+                    <th>Timestamp</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if recent_detections %}
+                    {% for d in recent_detections %}
+                        <tr>
+                            <td><code>{{ d.detection_id[:8] }}...</code></td>
+                            <td><strong>{{ d.file_name }}</strong></td>
+                            <td>
+                                {% if d.detection_type == 'text' %}
+                                    <span class="badge badge-info">📄 Text</span>
+                                {% elif d.detection_type == 'image' %}
+                                    <span class="badge badge-warning">🖼️ Image</span>
+                                {% elif d.detection_type == 'code' %}
+                                    <span class="badge badge-success">💻 Code</span>
+                                {% elif d.detection_type == 'website' %}
+                                    <span class="badge badge-info">🌐 Website</span>
+                                {% elif d.detection_type == 'link' %}
+                                    <span class="badge badge-secondary">🔗 Link</span>
+                                {% else %}
+                                    <span class="badge badge-info">{{ d.detection_type.upper() }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if d.similarity_score >= 70 %}
+                                    <span style="color: var(--status-danger); font-weight: 700;">{{ d.similarity_score }}%</span>
+                                {% elif d.similarity_score >= 35 %}
+                                    <span style="color: var(--status-warning); font-weight: 700;">{{ d.similarity_score }}%</span>
+                                {% else %}
+                                    <span style="color: var(--status-success); font-weight: 600;">{{ d.similarity_score }}%</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ d.match_count }} matches</td>
+                            <td>
+                                {% if d.status == 'completed' %}
+                                    <span class="badge badge-success">Completed</span>
+                                {% elif d.status == 'analyzing' %}
+                                    <span class="badge badge-info">Analyzing</span>
+                                {% else %}
+                                    <span class="badge badge-warning">{{ d.status.title() }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.8rem;">
+                                {{ d.created_at.strftime('%Y-%m-%d %H:%M') }}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('results.view_results', detection_id=d.detection_id) }}" class="btn btn-secondary btn-sm">
+                                    Results
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No detection scans recorded yet. <a href="{{ url_for('detection.new_detection') }}">Start your first detection scan</a>.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Certified Reports -->
+{% if recent_reports %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Recent Certified Forensic Reports</h3>
+        <a href="{{ url_for('reports.index') }}" style="font-size: 0.85rem;">All Reports →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Report Type</th>
+                    <th>File Size</th>
+                    <th>Generated Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recent_reports %}
+                    <tr>
+                        <td><code>{{ r.report_id }}</code></td>
+                        <td>{{ r.report_type.replace('_', ' ').title() }}</td>
+                        <td>{{ (r.file_size / 1024)|round(1) }} KB</td>
+                        <td>{{ r.generated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('reports.download_report', report_id=r.report_id) }}" class="btn btn-primary btn-sm">
+                                📥 Download PDF
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('auditActivityChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: {{ date_labels|tojson }},
+                    datasets: [
+                        {
+                            label: 'Text & Document Audits',
+                            data: {{ text_counts|tojson }},
+                            backgroundColor: '#1266F1',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Media & Code Audits',
+                            data: {{ image_counts|tojson }},
+                            backgroundColor: '#2687FF',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#94a3b8', font: { family: 'inherit', size: 12 } }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(34, 55, 85, 0.4)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(34, 55, 85, 0.4)' },
+                            ticks: { color: '#94a3b8', precision: 0 }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

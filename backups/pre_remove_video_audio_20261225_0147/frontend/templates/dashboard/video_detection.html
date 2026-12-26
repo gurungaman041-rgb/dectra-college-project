@@ -1,0 +1,188 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Video Analysis — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Video Copyright & Keyframe Analysis Workspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Video Copyright & Keyframe Analysis Workspace</h1>
+        <p class="page-subtitle">Ingest video media to extract temporal keyframe hashes, detect duplicate sequences, and verify visual attribution.</p>
+    </div>
+    <a href="{{ url_for('detection.new_detection') }}" class="btn btn-secondary btn-sm">← Change Modality</a>
+</div>
+
+<form method="POST" action="{{ url_for('detection.video_detection') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+        <!-- Left: Upload & Interactive Preview -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Video Asset Ingest</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Select Video File (MP4, AVI, MKV, MOV, WEBM)</label>
+                        <input type="file" id="video_upload_input" name="video_file" class="form-control" accept=".mp4,.avi,.mkv,.mov,.webm" required>
+                    </div>
+
+                    <!-- Video Preview Container -->
+                    <div id="video_preview_box" style="margin-top: 1.5rem; min-height: 220px; background-color: var(--bg-input); border: 2px dashed var(--border-color); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 1.5rem; text-align: center; transition: border-color 0.2s, background-color 0.2s; cursor: pointer;">
+                        <div id="video_placeholder_content">
+                            <span style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 0.5rem; display: block;">🎥</span>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 500; margin-bottom: 0.25rem;">Drag & drop video file here or click to browse</p>
+                            <span style="color: var(--text-muted); font-size: 0.78rem;">Supported formats: MP4, AVI, MKV, MOV, WEBM (Max 50MB)</span>
+                        </div>
+                        <video id="video_player_element" controls style="display: none; max-width: 100%; max-height: 320px; border-radius: var(--radius-sm); margin-top: 0.5rem;"></video>
+                    </div>
+
+                    <div id="video_info_display" style="margin-top: 0.75rem; font-size: 0.82rem; color: var(--electric-blue); font-family: var(--font-mono);"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Action & Technical Overview -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Launch Video Audit</h3>
+                </div>
+                <div class="card-body">
+                    <button type="submit" id="btn_submit_video" class="btn btn-primary" style="width: 100%; padding: 0.8rem; font-size: 0.95rem;">
+                        ⚡ Start Video Sequence Analysis →
+                    </button>
+                    <small style="display: block; text-align: center; color: var(--text-muted); margin-top: 0.6rem; font-size: 0.75rem;">
+                        Samples 24 keyframes, calculates pHash trajectories, and checks for sequence duplicates.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Algorithm Details Card -->
+            <div class="card" style="background: rgba(17, 29, 49, 0.6);">
+                <div class="card-body" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                    <strong style="color: var(--electric-blue); display: block; margin-bottom: 0.4rem;">💡 Video Forensics Pipeline</strong>
+                    • OpenCV (cv2) temporal keyframe extraction<br>
+                    • Multi-frame 2D DCT pHash sequencing<br>
+                    • Frame-by-frame hamming distance correlation<br>
+                    • Substantial segment matching & sequence alignment<br>
+                    • Cryptographic SHA-256 evidence vault sealing
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var fileInput = document.getElementById('video_upload_input');
+    var dropZone = document.getElementById('video_preview_box');
+    var videoElem = document.getElementById('video_player_element');
+    var placeholder = document.getElementById('video_placeholder_content');
+    var infoDisplay = document.getElementById('video_info_display');
+    var submitBtn = document.getElementById('btn_submit_video');
+    var formElem = submitBtn ? submitBtn.closest('form') : null;
+
+    var allowedExtensions = ['mp4', 'avi', 'mkv', 'mov', 'webm'];
+    var maxSizeBytes = 50 * 1024 * 1024; // 50MB
+
+    function formatDuration(sec) {
+        if (!sec || isNaN(sec)) return "00:00";
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function processSelectedFile(file) {
+        if (!file) return;
+
+        var ext = file.name.split('.').pop().toLowerCase();
+        if (allowedExtensions.indexOf(ext) === -1) {
+            alert('Unsupported video format. Please upload MP4, AVI, MKV, MOV, or WEBM.');
+            fileInput.value = '';
+            return;
+        }
+
+        if (file.size > maxSizeBytes) {
+            alert('File exceeds 50MB size limit. Please upload a smaller video.');
+            fileInput.value = '';
+            return;
+        }
+
+        var blobUrl = URL.createObjectURL(file);
+        videoElem.src = blobUrl;
+        videoElem.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+
+        infoDisplay.innerHTML = `<strong>Asset:</strong> ${file.name} | <strong>Size:</strong> ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+
+        videoElem.onloadedmetadata = function() {
+            var dur = formatDuration(videoElem.duration);
+            var res = videoElem.videoWidth + 'x' + videoElem.videoHeight;
+            infoDisplay.innerHTML = `<strong>Asset:</strong> ${file.name} | <strong>Res:</strong> ${res} | <strong>Duration:</strong> ${dur} | <strong>Size:</strong> ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+        };
+
+        videoElem.onerror = function() {
+            infoDisplay.innerHTML = `<span style="color: #f87171;">⚠️ Browser could not decode video preview. File will be validated by server-side OpenCV.</span>`;
+        };
+    }
+
+    // Input file change
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                processSelectedFile(e.target.files[0]);
+            }
+        });
+    }
+
+    // Drag and Drop support
+    if (dropZone) {
+        dropZone.addEventListener('click', function(e) {
+            if (e.target !== videoElem && fileInput) {
+                fileInput.click();
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach(function(eventName) {
+            dropZone.addEventListener(eventName, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = 'var(--electric-blue)';
+                dropZone.style.backgroundColor = 'rgba(0, 217, 255, 0.05)';
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(function(eventName) {
+            dropZone.addEventListener(eventName, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = 'var(--border-color)';
+                dropZone.style.backgroundColor = 'var(--bg-input)';
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            var dt = e.dataTransfer;
+            var files = dt.files;
+            if (files && files.length > 0) {
+                fileInput.files = files;
+                processSelectedFile(files[0]);
+            }
+        }, false);
+    }
+
+    // Form submit loading state
+    if (formElem) {
+        formElem.addEventListener('submit', function() {
+            if (fileInput.files && fileInput.files.length > 0) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '⚡ Ingesting & Verifying Video...';
+                formElem.submit();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1 @@
+This is an authentic legal research article for testing multi-layer ingestion.

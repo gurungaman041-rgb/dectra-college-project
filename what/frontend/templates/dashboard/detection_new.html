@@ -1,0 +1,51 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}New Detection — VARSA Shield AI{% endblock %}
+{% block topbar_title %}New Copyright Detection Workspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Initiate New Content Audit</h1>
+        <p class="page-subtitle">Select the modality of the target intellectual property asset to begin forensic analysis.</p>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 2rem; margin-top: 1rem;">
+    <!-- Text Card -->
+    <div class="card" style="border: 2px solid var(--border-color); transition: border-color 0.2s;">
+        <div class="card-body" style="padding: 2.5rem; text-align: center;">
+            <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(45, 212, 191, 0.15); color: var(--accent-teal); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 1.5rem;">
+                📄
+            </div>
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem;">Text Copyright Detection</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem;">
+                Analyze documents, articles, code, or pasted text against indexed literary works, research papers, and corporate policies. Supports <strong>TXT, PDF, and DOCX</strong>.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <a href="{{ url_for('detection.text_detection') }}" class="btn btn-primary" style="padding: 0.8rem;">
+                    Launch Text Workspace →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Card -->
+    <div class="card" style="border: 2px solid var(--border-color); transition: border-color 0.2s;">
+        <div class="card-body" style="padding: 2.5rem; text-align: center;">
+            <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 1.5rem;">
+                🖼️
+            </div>
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem;">Image Copyright Detection</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem;">
+                Inspect visual assets using 2D Discrete Cosine Transform perceptual hashing (pHash), difference gradients (dHash), HSV color analysis, and embedded OCR. Supports <strong>PNG, JPG, BMP, WEBP</strong>.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <a href="{{ url_for('detection.image_detection') }}" class="btn btn-secondary" style="padding: 0.8rem; border-color: var(--accent-blue); color: var(--accent-blue);">
+                    Launch Image Workspace →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

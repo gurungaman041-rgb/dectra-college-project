@@ -1,0 +1,32 @@
+hat is Software? A Complete Explanation
+1. What is software?
+Software is a collection of programs, instructions, and data that tells a computer what to do and how to perform specific tasks.
+
+In simple words, software is the set of instructions that makes a computer, laptop, or mobile phone work.
+
+For example:
+- When you open Google Chrome, you are using software.
+- When you play a game, you are using software.
+- When you edit a photo, you are using software.
+- When you use WhatsApp to send messages, you are using software.
+Remember: Hardware is the physical part of a computer, while software is the set of instructions that operates it.
+2. Hardware vs Software
+
+
+
+
+
+
+
+
+
+
+Hardware
+
+Physical parts that you can touch.
+- Keyboard
+- Mouse
+- Monitor
+- CPU
+- RAM
+- Hard disk

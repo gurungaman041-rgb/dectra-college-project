@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}VARSA Shield AI — Protect What You Create{% endblock %}
+
+{% block extra_css %}
+<style>
+    .landing-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 3rem;
+        background-color: rgba(11, 18, 32, 0.95);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        list-style: none;
+    }
+    .nav-links a {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+    .nav-links a:hover {
+        color: var(--electric-blue);
+    }
+    .hero-section {
+        padding: 7rem 2rem 5rem;
+        text-align: center;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 1rem;
+        background-color: rgba(38, 135, 255, 0.12);
+        border: 1px solid rgba(38, 135, 255, 0.35);
+        border-radius: 50px;
+        color: var(--electric-blue);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+    .hero-title {
+        font-size: 3.6rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, #ffffff 40%, var(--electric-blue) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero-description {
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        max-width: 760px;
+        margin: 0 auto 2.5rem;
+    }
+    .hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+    }
+    .features-section {
+        padding: 5rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .section-header {
+        text-align: center;
+        margin-bottom: 3.5rem;
+    }
+    .section-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+    }
+    .section-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.05rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+    }
+    .feature-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        transition: transform 0.2s, border-color 0.2s;
+    }
+    .feature-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-teal);
+    }
+    .feature-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-sm);
+        background: rgba(45, 212, 191, 0.15);
+        color: var(--accent-teal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+    .feature-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.6rem;
+        color: var(--text-primary);
+    }
+    .feature-text {
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+    .how-it-works-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    .step-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        padding: 1.75rem;
+        border-radius: var(--radius-md);
+        position: relative;
+    }
+    .step-num {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: rgba(45, 212, 191, 0.3);
+        margin-bottom: 0.5rem;
+    }
+    .contact-section {
+        background-color: var(--bg-sidebar);
+        padding: 5rem 2rem;
+        border-top: 1px solid var(--border-color);
+    }
+    .contact-container {
+        max-width: 650px;
+        margin: 0 auto;
+    }
+    .landing-footer {
+        padding: 3rem 2rem;
+        background-color: #070e1a;
+        border-top: 1px solid var(--border-color);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block body_content %}
+<!-- Landing Navigation -->
+<nav class="landing-nav">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div class="brand-icon">🛡️</div>
+        <div>
+            <span class="brand-name">VARSA SHIELD AI</span>
+            <span class="brand-badge" style="margin-left: 6px;">ENTERPRISE</span>
+        </div>
+    </div>
+    <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#engine">Intelligent Engine</a></li>
+        <li><a href="#contact">Contact</a></li>
+        {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('dashboard.home') }}" class="btn btn-primary btn-sm">Open Dashboard →</a></li>
+        {% else %}
+            <li><a href="{{ url_for('auth.login') }}">Log In</a></li>
+            <li><a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<!-- Hero Section -->
+<header class="hero-section">
+    <div class="hero-badge">
+        <span>⚡ Next-Generation Digital Forensics & Proof-of-Origin</span>
+    </div>
+    <h1 class="hero-title">Protect What You Create.</h1>
+    <p class="hero-description">
+        Enterprise-grade copyright intelligence powered by hybrid semantic text alignment, 2D Discrete Cosine Transform perceptual hashing, and cryptographic Ed25519 tamper-evident evidence preservation.
+    </p>
+    <div class="hero-actions">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="padding: 0.8rem 2rem; font-size: 1rem;">
+            Get Started Now
+        </a>
+        <a href="#features" class="btn btn-secondary" style="padding: 0.8rem 2rem; font-size: 1rem;">
+            Explore Capabilities
+        </a>
+    </div>
+</header>
+
+<!-- Flash Messages -->
+<div style="max-width: 900px; margin: 0 auto 2rem; padding: 0 1rem;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<!-- Features Section -->
+<section id="features" class="features-section">
+    <div class="section-header">
+        <h2 class="section-title">Forensic-Grade Detection Capabilities</h2>
+        <p class="section-subtitle">
+            Engineered from first principles with actual mathematical algorithms, not superficial approximations.
+        </p>
+    </div>
+
+    <div class="features-grid">
+        <!-- Feature 1: Text -->
+        <div class="feature-card">
+            <div class="feature-icon-wrapper">📄</div>
+            <h3 class="feature-title">Text Copyright Detection</h3>
+            <p class="feature-text">
+                Multi-stage comparison using Ratcliff-Obershelp lexical alignment, word-level $k$-shingling with Jaccard containment, and TF-IDF vector cosine similarity to identify both verbatim copies and restructured paraphrasing.
+            </p>
+        </div>
+
+        <!-- Feature 2: Image -->
+        <div class="feature-card">
+            <div class="feature-icon-wrapper">🖼️</div>
+            <h3 class="feature-title">Image Perceptual Hashing</h3>
+            <p class="feature-text">
+                2D Discrete Cosine Transform (pHash), difference gradients (dHash), and HSV color histogram correlation resilient against scaling, aspect-ratio shifts, compression, watermarks, and minor transformations.
+            </p>
+        </div>
+
+        <!-- Feature 3: OCR -->
+        <div class="feature-card">
+            <div class="feature-icon-wrapper">🔍</div>
+            <h3 class="feature-title">Optical Character Recognition</h3>
+            <p class="feature-text">
+                Embedded OCR service powered by Tesseract extracts and indexes text hidden inside scanned documents, diagrams, and raster imagery with contrast preprocessing.
+            </p>
+        </div>
+
+        <!-- Feature 4: 7-Stage Pipeline -->
+        <div class="feature-card">
+            <div class="feature-icon-wrapper">⚙️</div>
+            <h3 class="feature-title">Core 7-Stage Analysis Pipeline</h3>
+            <p class="feature-text">
+                Deterministic background worker pipeline: file validation, content extraction, fingerprint generation, corpus cross-matching, match ranking, telemetry summary, and evidence sealing.
+            </p>
+        </div>
+
+        <!-- Feature 5: Evidence Vault -->
+        <div class="feature-card">
+            <div class="feature-icon-wrapper">🔒</div>
+            <h3 class="feature-title">Cryptographic Evidence Vault</h3>
+            <p class="feature-text">
+                Tamper-evident preservation backed by SHA-256 canonical manifests and asymmetric Ed25519 digital signatures. On-demand verification guarantees bit-level custody.
+            </p>
+        </div>
+
+        <!-- Feature 6: Courtroom PDF Reports -->
+        <div class="feature-card">
+            <div class="feature-icon-wrapper">📊</div>
+            <h3 class="feature-title">Courtroom-Ready PDF Reports</h3>
+            <p class="feature-text">
+                Automated ReportLab generation of certified audit dossiers featuring scannable digital verification QR codes, side-by-side excerpts, and legal disclaimers.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" style="background-color: var(--bg-surface); padding: 5rem 2rem; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <div class="section-header">
+            <h2 class="section-title">How VARSA Shield AI Operates</h2>
+            <p class="section-subtitle">A transparent, verifiable pipeline designed for legal defensibility.</p>
+        </div>
+
+        <div class="how-it-works-steps">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Upload & Ingest</h4>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                    Submit text, documents (TXT, PDF, DOCX) or visual media (PNG, JPG, WEBP). Backend verifies file magic numbers.
+                </p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Fingerprint & Index</h4>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                    The system calculates invariant mathematical representations: $k$-shingles, TF-IDF matrices, and 64-bit DCT perceptual hashes.
+                </p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Corpus Comparison</h4>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                    Submitted assets are compared against the authorized reference database, identifying verbatim segments and derivative variations.
+                </p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">04</div>
+                <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Seal & Certify</h4>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                    Original evidence is locked with Ed25519 digital signatures and an audit-grade PDF report is compiled for legal and compliance review.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="contact-section">
+    <div class="contact-container">
+        <div class="section-header">
+            <h2 class="section-title">Connect with Our Forensics Team</h2>
+            <p class="section-subtitle">Questions regarding enterprise reference catalog integration or copyright licensing?</p>
+        </div>
+
+        <form action="{{ url_for('landing.contact') }}" method="POST" style="background-color: var(--bg-surface); padding: 2rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" placeholder="Dr. Jane Doe" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Work / Institutional Email</label>
+                <input type="email" name="email" class="form-control" placeholder="jane.doe@enterprise.com" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Message / Inquiry</label>
+                <textarea name="message" class="form-control" placeholder="Describe your digital asset protection or reference indexing requirements..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Inquiry</button>
+        </form>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="landing-footer">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: gap: 1rem;">
+        <div>
+            <strong>VARSA Shield AI</strong> &copy; {{ current_year }} | Digital Evidence & Copyright Forensics Platform
+        </div>
+        <div style="display: flex; gap: 1.5rem;">
+            <a href="#features">Architecture</a>
+            <a href="{{ url_for('auth.login') }}">Console Access</a>
+            <a href="{{ url_for('auth.register') }}">New Registration</a>
+        </div>
+    </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Notifications — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Forensic Event Notifications Inbox{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Notifications & Security Alerts</h1>
+        <p class="page-subtitle">Real-time alerts for analysis completions, detected similarities, sealed evidence, and access security events.</p>
+    </div>
+    {% if notifications %}
+        <form method="POST" action="{{ url_for('notifications.mark_all_read') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Mark All as Read ✓</button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if notifications %}
+            <div style="display: flex; flex-direction: column;">
+                {% for n in notifications %}
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); background-color: {% if not n.is_read %}rgba(45, 212, 191, 0.04){% else %}transparent{% endif %};">
+                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <div style="font-size: 1.5rem;">
+                                {% if n.notification_type == 'match_detected' %}⚠️
+                                {% elif n.notification_type == 'analysis_completed' %}✅
+                                {% elif n.notification_type == 'analysis_failed' %}❌
+                                {% elif n.notification_type == 'security' %}🔒
+                                {% else %}🔔{% endif %}
+                            </div>
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                                    <strong style="color: var(--text-primary); font-size: 0.95rem;">{{ n.title }}</strong>
+                                    {% if not n.is_read %}
+                                        <span class="badge badge-info" style="font-size: 0.65rem;">NEW</span>
+                                    {% endif %}
+                                </div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                                    {{ n.message }}
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">
+                                    {{ n.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            {% if n.link %}
+                                <a href="{{ n.link }}" class="btn btn-primary btn-sm">Inspect →</a>
+                            {% endif %}
+                            {% if not n.is_read %}
+                                <form method="POST" action="{{ url_for('notifications.mark_read', id=n.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm" title="Mark as Read">✓</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔔</div>
+                <p>No notifications in your inbox. Events will populate here automatically.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

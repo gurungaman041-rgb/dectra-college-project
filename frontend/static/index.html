@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CopyShield Defender — Enterprise Copyright Operations Center (SOC)</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- Floating Liquid Water Bubbles Background -->
+  <div class="water-bubbles-canvas">
+    <div class="water-bubble bubble-1"></div>
+    <div class="water-bubble bubble-2"></div>
+    <div class="water-bubble bubble-3"></div>
+    <div class="water-bubble bubble-4"></div>
+    <div class="water-bubble bubble-5"></div>
+  </div>
+
+  <!-- Microsoft Defender Style Top Header -->
+  <header class="soc-header">
+    <div class="soc-brand-group">
+      <div class="waffle-icon" title="App launcher">
+        <div class="waffle-dot"></div><div class="waffle-dot"></div><div class="waffle-dot"></div>
+        <div class="waffle-dot"></div><div class="waffle-dot"></div><div class="waffle-dot"></div>
+        <div class="waffle-dot"></div><div class="waffle-dot"></div><div class="waffle-dot"></div>
+      </div>
+      <div class="brand-badge">
+        <div class="brand-water-orb">🛡️</div>
+        <span>CopyShield</span><span style="color:var(--accent-cyan); font-weight:400;">Defender</span>
+        <span style="font-size:0.65rem; background:rgba(6,182,212,0.18); color:#38bdf8; padding:2px 7px; border-radius:12px; margin-left:4px; font-weight:600; border:1px solid rgba(56,189,248,0.3);">ENTERPRISE SOC</span>
+      </div>
+    </div>
+
+    <!-- Center Search Bar (like Microsoft Defender) -->
+    <div class="soc-search-wrapper">
+      <span class="search-icon-left">🔍</span>
+      <input type="text" id="global-search-input" class="soc-search-input" placeholder="Search incidents, assets, verification codes, or SHA-256 hashes...">
+      <span class="search-shortcut-badge">Ctrl + K</span>
+    </div>
+
+    <!-- Top Right Controls -->
+    <div class="soc-controls-right">
+      <span class="soc-header-action" onclick="showToast('Guided Tour loaded.')">📖 Guided tour</span>
+      <span class="soc-header-action" onclick="showToast('CopyShield v2.4 (Enterprise Defense)')">💡 What's new?</span>
+      
+      <div class="notification-pill" onclick="document.querySelector('[data-target=\'view-reviews\']').click()" title="Active Infringement Alerts">
+        🔔
+        <div class="notification-dot" id="header-alert-dot" style="display:none;"></div>
+      </div>
+
+      <div class="user-profile-pill">
+        <div class="user-avatar">AV</div>
+        <span id="user-name-badge">Alex Vance (SOC Lead)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Layout (Sidebar + Workspace) -->
+  <div class="app-container">
+    
+    <!-- Hierarchical Left Sidebar Navigation -->
+    <aside class="soc-sidebar">
+      <div class="sidebar-section-title">Overview</div>
+      <button class="sidebar-nav-item active" data-target="view-home">
+        <span>🏠</span>
+        <span>SOC Home</span>
+      </button>
+      <button class="sidebar-nav-item" data-target="view-detector">
+        <span>⚡</span>
+        <span>01. Ingestion & Scan</span>
+      </button>
+
+      <div class="sidebar-section-title">Investigation & Disputes</div>
+      <button class="sidebar-nav-item" data-target="view-reviews">
+        <span>⚖️</span>
+        <span>02. Legal Review Center</span>
+        <span class="sidebar-nav-badge" id="nav-review-badge" style="display:none;">0</span>
+      </button>
+      <button class="sidebar-nav-item" data-target="view-protection">
+        <span>🌐</span>
+        <span>03. IP Web Monitoring</span>
+      </button>
+
+      <div class="sidebar-section-title">Forensics & Compliance</div>
+      <button class="sidebar-nav-item" data-target="view-verify">
+        <span>🔏</span>
+        <span>04. Forensic Verification</span>
+      </button>
+      <button class="sidebar-nav-item" data-target="view-catalog">
+        <span>📁</span>
+        <span>05. Asset Ledger</span>
+      </button>
+    </aside>
+
+    <!-- Workspace Main Content -->
+    <main class="soc-main-content">
+
+      <!-- ============================================================== -->
+      <!-- SCREEN 0: MICROSOFT DEFENDER 3x3 DASHBOARD GRID (THE PHOTO!)   -->
+      <!-- ============================================================== -->
+      <section id="view-home" class="tab-view active">
+        
+        <div class="soc-title-row">
+          <div>
+            <h1 class="soc-view-title">
+              <span>Security Operations Center</span>
+              <span class="badge" style="background:rgba(16,185,129,0.15); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4); font-size:0.75rem;">ALL SYSTEMS DEFENDED</span>
+            </h1>
+            <p class="soc-view-subtitle">Real-time copyright posture, continuous web discovery, and cryptographic content provenance.</p>
+          </div>
+          <div class="soc-quick-actions">
+            <button class="btn btn-outline btn-sm" onclick="refreshStats(); showToast('Telemetry synchronized.');">🔄 Sync Telemetry</button>
+            <button class="btn btn-primary btn-sm" onclick="document.querySelector('[data-target=\'view-detector\']').click()">⚡ New Detection Scan</button>
+          </div>
+        </div>
+
+        <!-- 3-Column Defender Dashboard Grid (Exactly like the photo!) -->
+        <div class="defender-dashboard-grid">
+
+          <!-- Card 1: Microsoft Secure Score Counterpart -->
+          <div class="defender-card">
+            <div class="card-header-soc">
+              <span class="card-title-soc">Copyright Defense Score</span>
+              <span style="font-size:1.1rem; color:var(--accent-cyan);">🛡️</span>
+            </div>
+            <div class="card-score-big" id="home-defense-score">87.4%</div>
+            <div class="card-score-subtitle">Forensic representation of your organization's intellectual property security posture and registration health.</div>
+            
+            <div class="liquid-progress-container">
+              <div class="liquid-progress-label"><span>Written Works & Papers</span><span style="font-weight:700;">92.4%</span></div>
+              <div class="liquid-progress-track"><div class="liquid-progress-fill fill-emerald" style="width: 92.4%;"></div></div>
+            </div>
+            <div class="liquid-progress-container">
+              <div class="liquid-progress-label"><span>Digital Artwork & Media</span><span style="font-weight:700;">84.0%</span></div>
+              <div class="liquid-progress-track"><div class="liquid-progress-fill" style="width: 84.0%;"></div></div>
+            </div>
+            <div class="liquid-progress-container">
+              <div class="liquid-progress-label"><span>Web & SaaS Discovery Coverage</span><span style="font-weight:700;">96.2%</span></div>
+              <div class="liquid-progress-track"><div class="liquid-progress-fill fill-emerald" style="width: 96.2%;"></div></div>
+            </div>
+            <div class="liquid-progress-container">
+              <div class="liquid-progress-label"><span>Sealed Cryptographic Proof</span><span style="font-weight:700;">88.5%</span></div>
+              <div class="liquid-progress-track"><div class="liquid-progress-fill" style="width: 88.5%;"></div></div>
+            </div>
+
+            <div class="card-soc-footer">
+              <button class="btn btn-outline btn-sm" onclick="document.querySelector('[data-target=\'view-protection\']').click()">Improve score</button>
+              <button class="btn btn-outline btn-sm" onclick="document.querySelector('[data-target=\'view-catalog\']').click()">View history</button>
+            </div>
+          </div>
+
+          <!-- Card 2: Discovered Assets to Onboard (Photo Card 2) -->
+          <div class="defender-card">
+            <div class="card-header-soc">
+              <span class="card-title-soc">Discovered Assets to Onboard</span>
+              <span style="font-size:1.1rem; color:var(--accent-amber);">⚠️</span>
+            </div>
+            <div class="card-score-big" id="home-unprotected-count" style="color:var(--accent-amber);">12 assets</div>
+            <div class="card-score-subtitle">Unregistered media discovered in local storage lacking statutory protection and cryptographic hashes.</div>
+
+            <!-- SVG Sparkline Trendline -->
+            <div style="height:85px; margin-bottom:1rem; display:flex; align-items:flex-end;">
+              <svg width="100%" height="70" viewBox="0 0 300 70" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,20 Q50,15 100,28 T200,45 T300,55 L300,70 L0,70 Z" fill="url(#trendGrad)"/>
+                <path d="M0,20 Q50,15 100,28 T200,45 T300,55" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+              </svg>
+            </div>
+
+            <div class="card-soc-footer">
+              <button class="btn btn-primary btn-sm" onclick="document.querySelector('[data-target=\'view-protection\']').click()">Onboard & Protect Assets</button>
+            </div>
+          </div>
+
+          <!-- Card 3: Asset Health & Active Inventory (Photo Card 3) -->
+          <div class="defender-card">
+            <div class="card-header-soc">
+              <span class="card-title-soc">Asset Health & Telemetry</span>
+              <span style="font-size:1.1rem; color:var(--accent-emerald);">🟢</span>
+            </div>
+            <div class="card-score-big" id="home-active-assets">46 active</div>
+            <div class="card-score-subtitle">Total authenticated media under active cryptographic hash indexing.</div>
+
+            <div style="display:flex; gap:1.5rem; margin-bottom:1.25rem;">
+              <div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Unindexed</div>
+                <div style="font-size:1.2rem; font-weight:700;">0</div>
+              </div>
+              <div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Sealed & Monitored</div>
+                <div style="font-size:1.2rem; font-weight:700; color:var(--accent-emerald);" id="home-sealed-count">46</div>
+              </div>
+            </div>
+
+            <div class="card-soc-footer">
+              <button class="btn btn-outline btn-sm" onclick="document.querySelector('[data-target=\'view-catalog\']').click()">View asset ledger</button>
+            </div>
+          </div>
+
+          <!-- Card 4: Connected Web & SaaS Crawlers (Photo Card 4) -->
+          <div class="defender-card">
+            <div class="card-header-soc">
+              <span class="card-title-soc">Connected SaaS & Web Crawlers</span>
+              <span style="font-size:1.1rem; color:#818cf8;">🌐</span>
+            </div>
+            <div class="card-score-big" id="home-crawlers-count">5 active</div>
+            <div class="card-score-subtitle">Continuous background workers monitoring Medium, GitHub, Pinterest, and public mirrors.</div>
+
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem; font-size:0.8rem;">
+              <div><span style="color:var(--accent-emerald);">●</span> Healthy: <b>5</b></div>
+              <div><span style="color:var(--accent-amber);">●</span> Needs review: <b>0</b></div>
+              <div><span style="color:var(--accent-crimson);">●</span> Errors: <b>0</b></div>
+            </div>
+
+            <div class="card-soc-footer">
+              <button class="btn btn-outline btn-sm" onclick="document.querySelector('[data-target=\'view-protection\']').click()">Configure web crawlers</button>
+            </div>
+          </div>
+
+          <!-- Card 5: Active Infringement Incidents (Photo Card 5) -->
+          <div class="defender-card">
+            <div class="card-header-soc">
+              <span class="card-title-soc">Active Infringement Incidents</span>
+              <span style="font-size:1.1rem; color:var(--accent-crimson);">⚠️</span>
+            </div>
+            <div class="card-score-big" id="home-incidents-count" style="color:var(--accent-crimson);">1 dispute</div>
+            <div class="card-score-subtitle">Detected external matches exceeding high-similarity confidence thresholds.</div>
+
+            <div class="liquid-progress-container" style="margin-top:0.5rem;">
+              <div class="liquid-progress-label"><span>Active Disputes</span><span style="font-weight:700;">1 Active</span></div>
+              <div class="liquid-progress-track"><div class="liquid-progress-fill fill-crimson" style="width: 50%;"></div></div>
+            </div>
+
+            <div class="card-soc-footer">
+              <button class="btn btn-outline btn-sm" onclick="document.querySelector('[data-target=\'view-reviews\']').click()">Inspect Incidents</button>
+            </div>
+          </div>
+
+          <!-- Card 6: Highest Risk Assets Table (Photo Card 6) -->
+          <div class="defender-card">
+            <div class="card-header-soc">
+              <span class="card-title-soc">Assets at Potential Risk</span>
+              <span style="font-size:1.1rem; color:var(--accent-crimson);">⚡</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">Highest mathematical overlaps documented:</div>
+            
+            <table class="mini-soc-table">
+              <thead>
+                <tr>
+                  <th>Subject Asset</th>
+                  <th>Risk</th>
+                  <th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody id="home-risk-tbody">
+                <tr>
+                  <td><b>suspect_paper.txt</b></td>
+                  <td><span class="badge badge-high" style="font-size:0.65rem;">HIGH</span></td>
+                  <td style="color:var(--accent-crimson); font-weight:700;">79.3%</td>
+                </tr>
+                <tr>
+                  <td>registered_artwork.jpeg</td>
+                  <td><span class="badge badge-low" style="font-size:0.65rem;">LOW</span></td>
+                  <td style="color:var(--accent-emerald);">0.0%</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="card-soc-footer">
+              <button class="btn btn-outline btn-sm" onclick="document.querySelector('[data-target=\'view-reviews\']').click()">Open Review Center</button>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SCREEN 1: NEW INGESTION & ASYNC SCAN WORKSPACE                 -->
+      <!-- ============================================================== -->
+      <section id="view-detector" class="tab-view">
+        <div class="defender-card" style="margin-bottom:1.5rem;">
+          <div class="card-title-soc" style="font-size:1.1rem; margin-bottom:0.4rem; color:#fff;">
+            Multi-Modal Ingestion & Asynchronous Detection Engine
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+            Select ingestion method: Drag & drop documents/images, paste text passages directly, or input public web URLs to crawl and audit against reference content.
+          </p>
+
+          <!-- Ingestion Mode Sub-Tabs -->
+          <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+            <button class="btn btn-outline btn-sm active-subtab" id="tab-mode-file" onclick="switchIngestionMode('file')">📁 Document / Image Upload</button>
+            <button class="btn btn-outline btn-sm" id="tab-mode-text" onclick="switchIngestionMode('text')">📝 Paste Raw Text</button>
+            <button class="btn btn-outline btn-sm" id="tab-mode-url" onclick="switchIngestionMode('url')">🌐 Web URL Ingestion</button>
+          </div>
+
+          <!-- Ingestion Panel 1: File Dropzone -->
+          <div id="ingest-panel-file">
+            <div class="upload-dropzone" id="detect-dropzone">
+              <div class="dropzone-icon">📥</div>
+              <div style="font-weight:700; font-size:1.15rem; margin-bottom:0.25rem;">Drag & drop document or image here</div>
+              <p style="font-size:0.8rem; color:var(--text-muted);">PDF, Word (.docx), Plain Text, JPG, PNG (Max 50MB per file)</p>
+              <div id="detect-file-label" style="margin-top:0.75rem; font-size:0.85rem; color:#38bdf8; font-weight:600;"></div>
+              <input type="file" id="detect-file-input" style="display:none;" accept=".pdf,.docx,.txt,.md,.py,.jpg,.jpeg,.png,.webp">
+            </div>
+          </div>
+
+          <!-- Ingestion Panel 2: Paste Text -->
+          <div id="ingest-panel-text" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Document Title / Reference Tag</label>
+              <input type="text" id="paste-title-input" class="form-control" placeholder="e.g. Suspect Research Draft v2">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Paste Content to Audit</label>
+              <textarea id="paste-content-input" class="form-control" rows="6" placeholder="Paste literary passage, code, or article text here..."></textarea>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.3rem;" id="paste-stats">0 words | 0 characters</div>
+            </div>
+          </div>
+
+          <!-- Ingestion Panel 3: Web URL Crawl -->
+          <div id="ingest-panel-url" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Public Webpage URL to Fetch & Audit</label>
+              <input type="url" id="crawl-url-input" class="form-control" placeholder="https://example.com/suspect-article-page">
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.3rem;">CopyShield crawler securely retrieves publicly accessible textual content for comparison.</p>
+            </div>
+          </div>
+
+          <div style="margin-top:1.25rem; display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:0.8rem; color:var(--text-muted);">
+              🛡️ <b>Notice:</b> SHA-256 deduplication and hybrid vector alignment run off the main thread.
+            </div>
+            <button id="btn-run-detection" class="btn btn-primary">
+              ⚡ Dispatch Detection Job
+            </button>
+          </div>
+
+          <div id="detect-status" style="display:none; margin-top:1rem; padding:1rem; background:rgba(0,0,0,0.3); border-radius:8px; border:1px solid var(--bubble-border);"></div>
+        </div>
+
+        <!-- Detection Results Container -->
+        <div id="detect-results-container" style="display:none;"></div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SCREEN 2: HUMAN REVIEW CENTER & ADJUDICATION                   -->
+      <!-- ============================================================== -->
+      <section id="view-reviews" class="tab-view">
+        <div class="defender-card" style="margin-bottom:1.5rem;">
+          <div class="card-title-soc" style="font-size:1.1rem; margin-bottom:0.4rem; color:#fff;">
+            Legal Review Center & Dispute Adjudication
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1.25rem;">
+            Assess candidate matches, evaluate fair use or commercial licenses, and record binding legal determinations into the cryptographic evidence manifest.
+          </p>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Target Asset</th>
+                <th>Algorithmic Similarity</th>
+                <th>Risk Determination</th>
+                <th>Top Matched Reference</th>
+                <th>Review Status</th>
+                <th>Adjudication Action</th>
+              </tr>
+            </thead>
+            <tbody id="reviews-tbody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">All flagged scans have been adjudicated. No pending reviews.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Adjudication Action Box -->
+        <div id="adjudication-card" class="defender-card" style="display:none; border-color:var(--accent-cyan); margin-bottom:1.5rem;">
+          <div class="card-title-soc" style="font-size:1.1rem; color:#fff; margin-bottom:0.4rem;">
+            Formal Legal Adjudication: <span id="adj-target-title" style="color:#38bdf8;">Asset</span>
+          </div>
+          <div id="adj-details-box" style="margin-bottom:1rem; font-size:0.85rem; color:var(--text-muted);"></div>
+
+          <form id="adjudication-form">
+            <input type="hidden" id="adj-scan-id">
+            <div class="form-group">
+              <label class="form-label">Legal Determination / Verdict</label>
+              <select id="adj-verdict" class="form-control" style="background:#090e17;">
+                <option value="confirmed_infringement">⚠️ Confirmed Copyright Infringement (Takedown Warranted)</option>
+                <option value="dismissed_fair_use">⚖️ Dismissed — Qualified Fair Use / Academic Commentary</option>
+                <option value="licensed_permitted">✅ Dismissed — Licensed or Authorized Commercial Redistribution</option>
+                <option value="needs_more_evidence">🔍 Inconclusive — Requires Further Technical Evidence</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Auditor Rationale & Case Notes</label>
+              <textarea id="adj-notes" class="form-control" rows="3" required placeholder="Detail the substantial similarity findings, context of reuse, or licensing confirmation..."></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+              <button type="button" class="btn btn-outline" onclick="document.getElementById('adjudication-card').style.display='none'">Cancel</button>
+              <button type="submit" class="btn btn-primary">⚖️ Seal Legal Adjudication</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SCREEN 3: OUTBOUND IP PROTECTION & MONITORING                  -->
+      <!-- ============================================================== -->
+      <section id="view-protection" class="tab-view">
+        <div class="defender-card" style="margin-bottom:1.5rem;">
+          <div class="card-title-soc" style="font-size:1.1rem; margin-bottom:0.4rem; color:#fff;">
+            Original Intellectual Property Registration
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1.25rem;">
+            Register original creative works and authorial ownership claims. Activates 24/7 web crawler schedules across external publications and media mirrors.
+          </p>
+
+          <form id="protect-register-form">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+              <div class="form-group">
+                <label class="form-label">Upload Original Work File</label>
+                <input type="file" id="protect-file-input" class="form-control" required accept=".pdf,.docx,.txt,.md,.py,.jpg,.jpeg,.png,.webp">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ownership Role</label>
+                <select id="protect-claim-type" class="form-control" style="background:#090e17;">
+                  <option value="author">Original Author / Creator</option>
+                  <option value="copyright_holder">Exclusive Copyright Holder</option>
+                  <option value="exclusive_licensee">Exclusive Licensee</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+              <div class="form-group">
+                <label class="form-label">Statutory Copyright Identifier / ISBN (Optional)</label>
+                <input type="text" id="protect-reg-id" class="form-control" placeholder="e.g. US-CO-82193-2026 or Creative Commons BY-ND">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Legal Scope & Rights Reserved</label>
+                <input type="text" id="protect-notes" class="form-control" placeholder="All commercial and digital redistribution rights reserved">
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; margin-top:0.5rem;">
+              <button type="submit" id="btn-protect-submit" class="btn btn-success">
+                🛡️ Register & Activate 24/7 Monitoring
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Monitoring Crawlers -->
+        <div class="defender-card" style="margin-bottom:1.5rem;">
+          <div class="card-title-soc" style="font-size:1rem; color:#fff; margin-bottom:0.75rem;">Active Web & Platform Monitoring Schedules</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Protected Asset</th>
+                <th>Monitoring Status</th>
+                <th>Cadence</th>
+                <th>Last Checked</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="monitoring-jobs-tbody">
+              <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Loading monitoring jobs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Detected Reuse Alerts -->
+        <div class="defender-card">
+          <div class="card-title-soc" style="font-size:1rem; color:#fff; margin-bottom:0.75rem;">Discovered Potential Infringement Alerts</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Registered Asset</th>
+                <th>Discovered External Source</th>
+                <th>Similarity Confidence</th>
+                <th>Case Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-tbody">
+              <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Loading discovered alerts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SCREEN 4: PUBLIC FORENSIC VERIFICATION PORTAL                 -->
+      <!-- ============================================================== -->
+      <section id="view-verify" class="tab-view">
+        <div class="defender-card">
+          <div class="card-title-soc" style="font-size:1.1rem; color:#fff; margin-bottom:0.4rem;">
+            Public Cryptographic Verification & Authenticity Portal
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1.5rem;">
+            Independently verify any CopyShield forensic dossier. Enter the 12-character verification code <b>OR</b> drop the sealed evidence package (<code>.zip</code> or <code>manifest.json</code>) to cryptographically validate the Ed25519 signature against the public authority ledger.
+          </p>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+            <div style="background:rgba(0,0,0,0.35); padding:1.25rem; border-radius:10px; border:1px solid var(--bubble-border);">
+              <div style="font-weight:700; font-size:0.95rem; margin-bottom:0.4rem;">Method A: Cross-Reference Code</div>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Enter the verification identifier stamped on the PDF dossier or manifest.</p>
+              <div style="display:flex; gap:0.5rem;">
+                <input type="text" id="verify-code-input" class="form-control" placeholder="e.g. CS-9A3F-84E1-72B9" style="text-transform:uppercase; font-family:monospace; font-size:1rem;">
+                <button id="btn-verify-code" class="btn btn-primary" style="white-space:nowrap;">Verify Code</button>
+              </div>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.35); padding:1.25rem; border-radius:10px; border:1px solid var(--bubble-border);">
+              <div style="font-weight:700; font-size:0.95rem; margin-bottom:0.4rem;">Method B: Upload Signed Evidence File</div>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Upload <code>Evidence_Package_*.zip</code> or <code>manifest.json</code> for byte-by-byte signature validation.</p>
+              <div class="upload-dropzone" id="verify-dropzone" style="padding:1.25rem 1rem;">
+                <div style="font-size:1.5rem;">📁</div>
+                <div style="font-size:0.85rem; font-weight:600;">Drop .zip or .json manifest here</div>
+                <input type="file" id="verify-file-input" style="display:none;" accept=".zip,.json">
+              </div>
+            </div>
+          </div>
+
+          <div id="verification-result-container" style="display:none; margin-top:1.5rem;"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SCREEN 5: ASSET LEDGER & REGISTRY CATALOG                      -->
+      <!-- ============================================================== -->
+      <section id="view-catalog" class="tab-view">
+        <div class="defender-card">
+          <div class="card-title-soc" style="font-size:1.1rem; color:#fff; margin-bottom:0.4rem;">Enterprise Asset & Provenance Ledger</div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1.25rem;">
+            Auditable registry of all reference assets, SHA-256 digests, and registered intellectual property.
+          </p>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>File Name</th>
+                <th>Media Type</th>
+                <th>SHA-256 Checksum</th>
+                <th>Registration Status</th>
+                <th>Recorded Date</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-tbody">
+              <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Loading catalog...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Formal DMCA Takedown Notice Modal -->
+  <div id="dmca-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.75); z-index:300; backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:1.5rem;">
+    <div class="defender-card" style="max-width:760px; width:100%; max-height:90vh; overflow-y:auto; border-color:var(--accent-cyan); background:#0c1524;">
+      <div class="card-title-soc" style="font-size:1.15rem; color:#fff; display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <span>⚖️ Formal DMCA Takedown Notice Generator (17 U.S.C. § 512)</span>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('dmca-modal').style.display='none'">✕ Close</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">
+        Statutory copyright notice compiled with cryptographic evidence references, original authorial registrations, and SHA-256 verification hashes.
+      </p>
+
+      <div class="form-group">
+        <textarea id="dmca-notice-content" class="form-control" rows="14" style="font-family:monospace; font-size:0.78rem; line-height:1.45; background:#060a12; color:#e2e8f0; white-space:pre-wrap;" readonly></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+        <button class="btn btn-outline" onclick="copyDMCANotice()">📋 Copy Notice to Clipboard</button>
+        <button class="btn btn-primary" onclick="downloadDMCANotice()">💾 Download Notice (.txt)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}404 Not Found — VARSA Shield AI{% endblock %}
+
+{% block body_content %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem;">
+    <div style="max-width: 480px;">
+        <div style="font-size: 4rem; font-weight: 800; color: var(--accent-teal); margin-bottom: 0.5rem;">404</div>
+        <h1 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem;">Forensic Record Not Found</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">
+            The requested asset, analysis identifier, or report does not exist in the active database or has been securely relocated.
+        </p>
+        <a href="{{ url_for('dashboard.home') }}" class="btn btn-primary">
+            Return to Dashboard →
+        </a>
+    </div>
+</div>
+{% endblock %}

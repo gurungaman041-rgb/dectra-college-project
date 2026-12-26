@@ -1,0 +1,90 @@
+"""
+VARSA Shield AI — Configuration Module
+"""
+import os
+import secrets
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+STORAGE_DIR = BASE_DIR / 'storage'
+
+
+class Config:
+    """Base configuration."""
+    SECRET_KEY = os.environ.get('VARSA_SECRET_KEY', secrets.token_hex(32))
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        'DATABASE_URL',
+        f'sqlite:///{BASE_DIR / "storage" / "varsa_shield.db"}'
+    )
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # File uploads
+    MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50 MB
+    UPLOAD_FOLDER = str(STORAGE_DIR / 'uploads')
+    REFERENCE_FOLDER = str(STORAGE_DIR / 'references')
+    EVIDENCE_FOLDER = str(STORAGE_DIR / 'evidence')
+    REPORT_FOLDER = str(STORAGE_DIR / 'reports')
+    BACKUP_FOLDER = str(STORAGE_DIR / 'backups')
+
+    ALLOWED_TEXT_EXTENSIONS = {'txt', 'pdf', 'docx'}
+    ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'bmp', 'tiff', 'webp'}
+    ALLOWED_VIDEO_EXTENSIONS = {'mp4', 'avi', 'mkv', 'mov', 'webm'}
+    ALLOWED_AUDIO_EXTENSIONS = {'wav', 'mp3', 'ogg', 'flac', 'm4a'}
+    ALLOWED_CODE_EXTENSIONS = {'py', 'js', 'jsx', 'ts', 'tsx', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'html', 'htm', 'css', 'sql', 'sh'}
+    ALLOWED_REFERENCE_EXTENSIONS = {
+        'txt', 'pdf', 'docx', 'png', 'jpg', 'jpeg', 'bmp', 'tiff', 'webp',
+        'mp4', 'avi', 'mkv', 'mov', 'webm',
+        'wav', 'mp3', 'ogg', 'flac', 'm4a',
+        'py', 'js', 'jsx', 'ts', 'tsx', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'html', 'htm', 'css', 'sql', 'sh'
+    }
+
+    # Security
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    PERMANENT_SESSION_LIFETIME = 86400  # 24 hours
+    WTF_CSRF_ENABLED = True
+    WTF_CSRF_TIME_LIMIT = 3600  # 1 hour
+
+    # Rate limiting
+    RATELIMIT_DEFAULT = "200 per hour"
+    RATELIMIT_LOGIN = "10 per minute"
+
+    # Analysis
+    DEFAULT_SIMILARITY_THRESHOLD = 0.30
+    MAX_ANALYSIS_WORKERS = 3
+    ANALYSIS_TIMEOUT = 300  # 5 minutes
+
+    # Evidence
+    EVIDENCE_RETENTION_DAYS = 365
+    HASH_ALGORITHM = 'sha256'
+
+    # OCR
+    TESSERACT_CMD = os.environ.get('TESSERACT_CMD', 'tesseract')
+    OCR_LANGUAGES = 'eng'
+
+
+class DevelopmentConfig(Config):
+    """Development configuration."""
+    DEBUG = True
+    SQLALCHEMY_ECHO = False
+
+
+class ProductionConfig(Config):
+    """Production configuration."""
+    DEBUG = False
+    SESSION_COOKIE_SECURE = True
+
+
+class TestingConfig(Config):
+    """Testing configuration."""
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+    WTF_CSRF_ENABLED = False
+
+
+config_map = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+    'testing': TestingConfig,
+    'default': DevelopmentConfig
+}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Register — VARSA Shield AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        background: radial-gradient(circle at top right, #13243d, #0a1628 70%);
+    }
+    .auth-card {
+        width: 100%;
+        max-width: 480px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 2.5rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .password-wrapper {
+        position: relative;
+    }
+    .toggle-password-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 4px;
+    }
+    .toggle-password-btn:hover {
+        color: var(--accent-teal);
+    }
+</style>
+{% endblock %}
+
+{% block body_content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="brand-icon" style="margin: 0 auto 0.75rem; width: 44px; height: 44px; font-size: 1.4rem;">🛡️</div>
+            <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary);">Create Your Account</h2>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">Join the VARSA Shield AI copyright protection network</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="full_name" class="form-control" placeholder="Dr. Jane Doe" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="name@enterprise.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password (Min 8 Characters)</label>
+                <div class="password-wrapper">
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password-btn">Show</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <div class="password-wrapper">
+                    <input type="password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password-btn">Show</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
+                    <input type="checkbox" name="terms" value="1" required style="margin-top: 3px;">
+                    <span>I declare that I submit only content for which I own copyright or have express authorization, and I agree to the <a href="javascript:void(0)" onclick="alert('VARSA Shield AI Terms: You retain ownership of uploaded files. Analysis is performed locally without third-party data sharing.')">Terms & Conditions</a>.</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                Create Account
+            </button>
+        </form>
+
+        <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-secondary);">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

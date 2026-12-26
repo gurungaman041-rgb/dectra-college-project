@@ -1,0 +1,114 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Settings — DECTRA{% endblock %}
+{% block topbar_title %}Security Settings & Data Governance{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Security & Account Settings</h1>
+        <p class="page-subtitle">Manage login credentials, audit session logs, and exercise data governance rights.</p>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <!-- Password Rotation -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Rotate Password</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('profile.change_password') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" name="current_password" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">New Password (Min 8 Characters)</label>
+                    <input type="password" name="new_password" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" name="confirm_password" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">
+                    Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- GDPR / Data Privacy Deletion -->
+    <div class="card" style="border: 1px solid rgba(239, 68, 68, 0.4);">
+        <div class="card-header" style="background-color: rgba(239, 68, 68, 0.08);">
+            <h3 class="card-title" style="color: var(--status-danger);">Data Privacy & Account Erasure</h3>
+        </div>
+        <div class="card-body">
+            <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1rem;">
+                Under responsible data privacy policies, you may permanently purge your user account and all personal scan histories from this system.
+            </p>
+
+            <form method="POST" action="{{ url_for('profile.delete_account') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem; color: var(--status-danger);">
+                        Type <code>DELETE MY ACCOUNT</code> to confirm:
+                    </label>
+                    <input type="text" name="confirm_text" class="form-control" placeholder="DELETE MY ACCOUNT" required>
+                </div>
+
+                <button type="submit" class="btn btn-danger btn-sm" style="width: 100%;">
+                    Permanently Delete Account & Private Data
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Security Audit Trail -->
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+            <h3 class="card-title">Personal Security Audit Activity</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Security Event</th>
+                        <th>Target Resource</th>
+                        <th>Details</th>
+                        <th>IP Address</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_activity %}
+                        {% for a in recent_activity %}
+                            <tr>
+                                <td>
+                                    <span class="badge badge-info">{{ a.action }}</span>
+                                </td>
+                                <td>{{ a.resource_type or 'account' }}</td>
+                                <td style="font-size: 0.82rem;">{{ a.details }}</td>
+                                <td><code>{{ a.ip_address or '127.0.0.1' }}</code></td>
+                                <td style="color: var(--text-muted); font-size: 0.78rem;">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
+                                No recent security audit entries recorded.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

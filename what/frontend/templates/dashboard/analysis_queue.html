@@ -1,0 +1,84 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}Analysis Queue — VARSA Shield AI{% endblock %}
+{% block topbar_title %}Forensic Analysis Processing Queue{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Analysis Processing Queue</h1>
+        <p class="page-subtitle">Inspect active and past background forensic pipeline tasks.</p>
+    </div>
+    <a href="{{ url_for('detection.new_detection') }}" class="btn btn-primary btn-sm">➕ New Audit Job</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Analysis ID</th>
+                    <th>Target Document</th>
+                    <th>Modality</th>
+                    <th>Current Stage</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                    <th>Queued Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if jobs %}
+                    {% for j in jobs %}
+                        <tr>
+                            <td><code>{{ j.analysis_id[:8] }}...</code></td>
+                            <td><strong>{{ j.detection.file_name if j.detection else 'N/A' }}</strong></td>
+                            <td>
+                                <span class="badge {% if j.analysis_type == 'text' %}badge-info{% else %}badge-warning{% endif %}">
+                                    {{ j.analysis_type.upper() }}
+                                </span>
+                            </td>
+                            <td>{{ j.stage_name }}</td>
+                            <td style="width: 140px;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <div class="progress-bar-container" style="margin: 0; height: 6px;">
+                                        <div class="progress-bar-fill" style="width: {{ j.progress }}%;"></div>
+                                    </div>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">{{ j.progress|round(0) }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if j.status == 'completed' %}
+                                    <span class="badge badge-success">Completed</span>
+                                {% elif j.status == 'processing' %}
+                                    <span class="badge badge-info">Processing</span>
+                                {% elif j.status == 'failed' %}
+                                    <span class="badge badge-danger">Failed</span>
+                                {% elif j.status == 'cancelled' %}
+                                    <span class="badge badge-warning">Cancelled</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Queued</span>
+                                {% endif %}
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.8rem;">
+                                {{ j.created_at.strftime('%Y-%m-%d %H:%M') }}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('analysis.view_analysis', analysis_id=j.analysis_id) }}" class="btn btn-secondary btn-sm">
+                                    Inspect →
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No analysis tasks found in queue. <a href="{{ url_for('detection.new_detection') }}">Start a new scan</a>.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

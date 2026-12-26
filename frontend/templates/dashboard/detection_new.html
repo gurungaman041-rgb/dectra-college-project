@@ -1,0 +1,75 @@
+{% extends "dashboard/layout.html" %}
+
+{% block title %}New Detection — DECTRA{% endblock %}
+{% block topbar_title %}New Copyright Detection Workspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Initiate New Forensic Content Audit</h1>
+        <p class="page-subtitle">Select the modality of the target intellectual property asset to begin deterministic similarity and copyright analysis.</p>
+    </div>
+</div>
+
+<div class="modality-grid">
+    <!-- 1. Text Card -->
+    <div class="modality-card">
+        <div class="modality-icon">📄</div>
+        <div class="modality-title">1. Text Documents</div>
+        <div class="modality-desc">
+            Evaluate literature, academic papers, reports, or articles using TF-IDF vectorization, lexical k-shingling, and paragraph alignment. Supports <strong>TXT, PDF, DOCX</strong>.
+        </div>
+        <a href="{{ url_for('detection.text_detection') }}" class="btn btn-primary btn-sm">
+            Launch Text Workspace →
+        </a>
+    </div>
+
+    <!-- 2. Image Card -->
+    <div class="modality-card">
+        <div class="modality-icon">🖼️</div>
+        <div class="modality-title">2. Visual Media</div>
+        <div class="modality-desc">
+            Analyze logos, photographs, and artwork using 2D DCT perceptual hashing (pHash), difference hashing (dHash), HSV color histograms, and OCR text extraction. Supports <strong>PNG, JPG, BMP, WEBP</strong>.
+        </div>
+        <a href="{{ url_for('detection.image_detection') }}" class="btn btn-secondary btn-sm">
+            Launch Image Workspace →
+        </a>
+    </div>
+
+    <!-- 3. Source Code Card -->
+    <div class="modality-card">
+        <div class="modality-icon">💻</div>
+        <div class="modality-title">3. Source Code</div>
+        <div class="modality-desc">
+            Examine software repositories against proprietary source code with comment stripping, normalized tokens, Python AST tree matching, and duplicate function diffs. Supports <strong>Python, Java, JS, C/C++, Go, HTML, CSS</strong>.
+        </div>
+        <a href="{{ url_for('detection.code_detection') }}" class="btn btn-secondary btn-sm">
+            Launch Code Workspace →
+        </a>
+    </div>
+
+    <!-- 4. Website Content Card -->
+    <div class="modality-card">
+        <div class="modality-icon">🌐</div>
+        <div class="modality-title">4. Website Plagiarism</div>
+        <div class="modality-desc">
+            Input a public website URL. Safely ingests DOM headings, paragraphs, and metadata with strict SSRF filtering to detect unauthorized web content mirroring.
+        </div>
+        <a href="{{ url_for('detection.website_detection') }}" class="btn btn-secondary btn-sm">
+            Launch Website Workspace →
+        </a>
+    </div>
+
+    <!-- 5. Link Forensics Card -->
+    <div class="modality-card">
+        <div class="modality-icon">🔗</div>
+        <div class="modality-title">5. Link & Domain Forensics</div>
+        <div class="modality-desc">
+            Verify URL redirect paths, extract domain hierarchies, inspect external references, and generate relationship graph networks for digital evidence dossiers.
+        </div>
+        <a href="{{ url_for('detection.link_detection') }}" class="btn btn-secondary btn-sm">
+            Launch Link Workspace →
+        </a>
+    </div>
+</div>
+{% endblock %}
